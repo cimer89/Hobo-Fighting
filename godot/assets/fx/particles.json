@@ -1,0 +1,1107 @@
+{
+ "hit": [
+  {
+   "shape": "spark",
+   "n": 18,
+   "speed": [
+    260,
+    560
+   ],
+   "life": [
+    0.25,
+    0.55
+   ],
+   "size": [
+    3,
+    1
+   ],
+   "len": 0.045,
+   "grav": 700,
+   "drag": 1.8,
+   "col": [
+    "#ffffff",
+    "#ffd166",
+    "#ff5a2f"
+   ],
+   "blend": "lighter"
+  },
+  {
+   "shape": "glow",
+   "n": 1,
+   "speed": [
+    0,
+    0
+   ],
+   "life": [
+    0.22,
+    0.22
+   ],
+   "size": [
+    18,
+    70
+   ],
+   "col": [
+    "#ffffff",
+    "#ff7a45"
+   ],
+   "alpha": [
+    0.9,
+    0
+   ],
+   "blend": "lighter"
+  },
+  {
+   "shape": "ring",
+   "n": 1,
+   "speed": [
+    0,
+    0
+   ],
+   "life": [
+    0.32,
+    0.32
+   ],
+   "size": [
+    8,
+    62
+   ],
+   "width": 5,
+   "col": [
+    "#ffffff",
+    "#ff5a4f"
+   ],
+   "alpha": [
+    0.9,
+    0
+   ]
+  },
+  {
+   "shape": "circle",
+   "n": 6,
+   "speed": [
+    60,
+    170
+   ],
+   "life": [
+    0.35,
+    0.6
+   ],
+   "size": [
+    9,
+    0
+   ],
+   "grav": 220,
+   "col": [
+    "#ff5a4f",
+    "#8a1c14"
+   ],
+   "alpha": [
+    1,
+    0.6
+   ]
+  }
+ ],
+ "shield": [
+  {
+   "shape": "ring",
+   "n": 2,
+   "stagger": 0.09,
+   "speed": [
+    0,
+    0
+   ],
+   "life": [
+    0.45,
+    0.45
+   ],
+   "size": [
+    20,
+    86
+   ],
+   "width": 6,
+   "col": [
+    "#e6fbff",
+    "#3fb8ff"
+   ],
+   "alpha": [
+    1,
+    0
+   ],
+   "blend": "lighter"
+  },
+  {
+   "shape": "shard",
+   "n": 14,
+   "speed": [
+    180,
+    360
+   ],
+   "life": [
+    0.4,
+    0.7
+   ],
+   "size": [
+    9,
+    2
+   ],
+   "grav": 300,
+   "drag": 1.2,
+   "spin": [
+    -10,
+    10
+   ],
+   "col": [
+    "#dff6ff",
+    "#59c7ff"
+   ],
+   "blend": "lighter"
+  }
+ ],
+ "dust": [
+  {
+   "shape": "smoke",
+   "n": 7,
+   "speed": [
+    30,
+    110
+   ],
+   "angle": [
+    200,
+    340
+   ],
+   "life": [
+    0.6,
+    1.1
+   ],
+   "size": [
+    12,
+    38
+   ],
+   "grav": -30,
+   "drag": 2,
+   "col": [
+    "#d8c7a0",
+    "#a8936a"
+   ],
+   "alpha": [
+    0.55,
+    0
+   ]
+  }
+ ],
+ "land": [
+  {
+   "shape": "smoke",
+   "n": 16,
+   "speed": [
+    120,
+    260
+   ],
+   "angle": [
+    160,
+    380
+   ],
+   "life": [
+    0.5,
+    1
+   ],
+   "size": [
+    14,
+    42
+   ],
+   "grav": -20,
+   "drag": 3.2,
+   "col": [
+    "#e3d3ad",
+    "#9c8862"
+   ],
+   "alpha": [
+    0.6,
+    0
+   ],
+   "flat": 0.45
+  },
+  {
+   "shape": "shard",
+   "n": 10,
+   "speed": [
+    160,
+    330
+   ],
+   "angle": [
+    200,
+    340
+   ],
+   "life": [
+    0.4,
+    0.7
+   ],
+   "size": [
+    7,
+    3
+   ],
+   "grav": 900,
+   "spin": [
+    -12,
+    12
+   ],
+   "col": [
+    "#7b6a4c",
+    "#4c4130"
+   ]
+  },
+  {
+   "shape": "ring",
+   "n": 1,
+   "speed": [
+    0,
+    0
+   ],
+   "life": [
+    0.35,
+    0.35
+   ],
+   "size": [
+    16,
+    95
+   ],
+   "width": 7,
+   "col": [
+    "#fff3d6",
+    "#c9b58a"
+   ],
+   "alpha": [
+    0.8,
+    0
+   ],
+   "flat": 0.45
+  }
+ ],
+ "impact": [
+  {
+   "shape": "glow",
+   "n": 1,
+   "speed": [
+    0,
+    0
+   ],
+   "life": [
+    0.3,
+    0.3
+   ],
+   "size": [
+    30,
+    120
+   ],
+   "col": [
+    "#fff4d6",
+    "#ff8a2a"
+   ],
+   "alpha": [
+    0.95,
+    0
+   ],
+   "blend": "lighter"
+  },
+  {
+   "shape": "spark",
+   "n": 30,
+   "speed": [
+    320,
+    720
+   ],
+   "life": [
+    0.3,
+    0.65
+   ],
+   "size": [
+    4,
+    1
+   ],
+   "len": 0.05,
+   "grav": 800,
+   "drag": 1.5,
+   "col": [
+    "#ffffff",
+    "#ffc14d",
+    "#ff5a1f"
+   ],
+   "blend": "lighter"
+  },
+  {
+   "shape": "shard",
+   "n": 12,
+   "speed": [
+    180,
+    420
+   ],
+   "life": [
+    0.5,
+    0.9
+   ],
+   "size": [
+    9,
+    3
+   ],
+   "grav": 1000,
+   "spin": [
+    -14,
+    14
+   ],
+   "col": [
+    "#8b6f4a",
+    "#4a3a26"
+   ]
+  },
+  {
+   "shape": "smoke",
+   "n": 10,
+   "speed": [
+    60,
+    200
+   ],
+   "life": [
+    0.7,
+    1.3
+   ],
+   "size": [
+    20,
+    60
+   ],
+   "grav": -40,
+   "drag": 2.4,
+   "col": [
+    "#d9c39b",
+    "#8e8172"
+   ],
+   "alpha": [
+    0.55,
+    0
+   ]
+  },
+  {
+   "shape": "ring",
+   "n": 1,
+   "speed": [
+    0,
+    0
+   ],
+   "life": [
+    0.4,
+    0.4
+   ],
+   "size": [
+    20,
+    130
+   ],
+   "width": 8,
+   "col": [
+    "#ffffff",
+    "#ff9a3c"
+   ],
+   "alpha": [
+    0.9,
+    0
+   ]
+  }
+ ],
+ "fan": [
+  {
+   "shape": "spark",
+   "n": 26,
+   "speed": [
+    380,
+    620
+   ],
+   "spread": 55,
+   "life": [
+    0.25,
+    0.45
+   ],
+   "size": [
+    3,
+    1
+   ],
+   "len": 0.07,
+   "drag": 1,
+   "col": [
+    "#ffffff",
+    "#bff3ff",
+    "#7fd8ff"
+   ],
+   "alpha": [
+    0.9,
+    0
+   ],
+   "blend": "lighter"
+  },
+  {
+   "shape": "smoke",
+   "n": 6,
+   "speed": [
+    200,
+    360
+   ],
+   "spread": 45,
+   "life": [
+    0.35,
+    0.6
+   ],
+   "size": [
+    10,
+    34
+   ],
+   "drag": 3,
+   "col": [
+    "#e9fbff",
+    "#a5d9e6"
+   ],
+   "alpha": [
+    0.45,
+    0
+   ]
+  }
+ ],
+ "muzzle": [
+  {
+   "shape": "glow",
+   "n": 1,
+   "speed": [
+    0,
+    0
+   ],
+   "life": [
+    0.14,
+    0.14
+   ],
+   "size": [
+    16,
+    48
+   ],
+   "col": [
+    "#ffffff",
+    "#ffd166"
+   ],
+   "alpha": [
+    1,
+    0
+   ],
+   "blend": "lighter"
+  },
+  {
+   "shape": "spark",
+   "n": 10,
+   "speed": [
+    300,
+    620
+   ],
+   "spread": 22,
+   "life": [
+    0.12,
+    0.26
+   ],
+   "size": [
+    3,
+    1
+   ],
+   "len": 0.05,
+   "col": [
+    "#ffffff",
+    "#ffd166"
+   ],
+   "blend": "lighter"
+  },
+  {
+   "shape": "smoke",
+   "n": 4,
+   "speed": [
+    30,
+    80
+   ],
+   "spread": 40,
+   "life": [
+    0.5,
+    0.9
+   ],
+   "size": [
+    8,
+    26
+   ],
+   "grav": -50,
+   "col": [
+    "#cfcfcf",
+    "#7a7a7a"
+   ],
+   "alpha": [
+    0.45,
+    0
+   ]
+  }
+ ],
+ "explosion": [
+  {
+   "shape": "glow",
+   "n": 1,
+   "speed": [
+    0,
+    0
+   ],
+   "life": [
+    0.35,
+    0.35
+   ],
+   "size": [
+    30,
+    150
+   ],
+   "col": [
+    "#ffffff",
+    "#ffcf4a",
+    "#ff4a1a"
+   ],
+   "alpha": [
+    1,
+    0
+   ],
+   "blend": "lighter"
+  },
+  {
+   "shape": "circle",
+   "n": 14,
+   "speed": [
+    80,
+    260
+   ],
+   "life": [
+    0.35,
+    0.7
+   ],
+   "size": [
+    22,
+    4
+   ],
+   "drag": 2.5,
+   "col": [
+    "#fff2b0",
+    "#ffb02e",
+    "#ff4a1a",
+    "#5a2a1a"
+   ],
+   "alpha": [
+    1,
+    0
+   ],
+   "blend": "lighter"
+  },
+  {
+   "shape": "spark",
+   "n": 26,
+   "speed": [
+    300,
+    700
+   ],
+   "life": [
+    0.3,
+    0.7
+   ],
+   "size": [
+    3,
+    1
+   ],
+   "len": 0.05,
+   "grav": 700,
+   "drag": 1.4,
+   "col": [
+    "#ffffff",
+    "#ffcf4a",
+    "#ff6a1a"
+   ],
+   "blend": "lighter"
+  },
+  {
+   "shape": "shard",
+   "n": 10,
+   "speed": [
+    200,
+    460
+   ],
+   "life": [
+    0.5,
+    1
+   ],
+   "size": [
+    8,
+    3
+   ],
+   "grav": 1000,
+   "spin": [
+    -16,
+    16
+   ],
+   "col": [
+    "#5d6066",
+    "#2b2d31"
+   ]
+  },
+  {
+   "shape": "smoke",
+   "n": 12,
+   "stagger": 0.08,
+   "speed": [
+    30,
+    140
+   ],
+   "life": [
+    0.9,
+    1.7
+   ],
+   "size": [
+    24,
+    80
+   ],
+   "grav": -70,
+   "drag": 1.8,
+   "col": [
+    "#5b5550",
+    "#2a2725"
+   ],
+   "alpha": [
+    0.6,
+    0
+   ]
+  }
+ ],
+ "toxic": [
+  {
+   "shape": "bubble",
+   "n": 14,
+   "speed": [
+    20,
+    90
+   ],
+   "angle": [
+    230,
+    310
+   ],
+   "life": [
+    0.6,
+    1.2
+   ],
+   "size": [
+    5,
+    13
+   ],
+   "grav": -120,
+   "drag": 1,
+   "col": [
+    "#c8ff6a",
+    "#5ec416"
+   ],
+   "alpha": [
+    0.9,
+    0
+   ]
+  },
+  {
+   "shape": "circle",
+   "n": 12,
+   "speed": [
+    120,
+    300
+   ],
+   "angle": [
+    200,
+    340
+   ],
+   "life": [
+    0.35,
+    0.6
+   ],
+   "size": [
+    7,
+    2
+   ],
+   "grav": 900,
+   "col": [
+    "#9be84a",
+    "#3d8a12"
+   ]
+  },
+  {
+   "shape": "smoke",
+   "n": 6,
+   "speed": [
+    20,
+    60
+   ],
+   "angle": [
+    240,
+    300
+   ],
+   "life": [
+    0.8,
+    1.4
+   ],
+   "size": [
+    16,
+    46
+   ],
+   "grav": -30,
+   "col": [
+    "#a6f05a",
+    "#4d7d1e"
+   ],
+   "alpha": [
+    0.35,
+    0
+   ],
+   "blend": "lighter"
+  }
+ ],
+ "wool": [
+  {
+   "shape": "smoke",
+   "n": 12,
+   "speed": [
+    80,
+    220
+   ],
+   "life": [
+    0.5,
+    1
+   ],
+   "size": [
+    12,
+    32
+   ],
+   "grav": -20,
+   "drag": 2.6,
+   "col": [
+    "#ffffff",
+    "#e9e4d8"
+   ],
+   "alpha": [
+    0.95,
+    0
+   ]
+  },
+  {
+   "shape": "circle",
+   "n": 8,
+   "speed": [
+    140,
+    300
+   ],
+   "life": [
+    0.4,
+    0.7
+   ],
+   "size": [
+    6,
+    2
+   ],
+   "grav": 500,
+   "col": [
+    "#ffffff",
+    "#f1ede4"
+   ]
+  }
+ ],
+ "teleport": [
+  {
+   "shape": "spark",
+   "n": 20,
+   "speed": [
+    60,
+    220
+   ],
+   "angle": [
+    240,
+    300
+   ],
+   "life": [
+    0.4,
+    0.8
+   ],
+   "size": [
+    3,
+    1
+   ],
+   "len": 0.03,
+   "grav": -200,
+   "col": [
+    "#f0d8ff",
+    "#b36cff",
+    "#6a2bd8"
+   ],
+   "blend": "lighter"
+  },
+  {
+   "shape": "ring",
+   "n": 2,
+   "stagger": 0.1,
+   "speed": [
+    0,
+    0
+   ],
+   "life": [
+    0.4,
+    0.4
+   ],
+   "size": [
+    50,
+    6
+   ],
+   "width": 5,
+   "col": [
+    "#f3e4ff",
+    "#9d4dff"
+   ],
+   "alpha": [
+    0.9,
+    0
+   ],
+   "blend": "lighter",
+   "flat": 0.45
+  }
+ ],
+ "gas": [
+  {
+   "shape": "smoke",
+   "n": 10,
+   "speed": [
+    20,
+    80
+   ],
+   "life": [
+    0.9,
+    1.6
+   ],
+   "size": [
+    18,
+    52
+   ],
+   "grav": -40,
+   "col": [
+    "#d65bff",
+    "#5a1f6e"
+   ],
+   "alpha": [
+    0.45,
+    0
+   ]
+  }
+ ],
+ "dice": [
+  {
+   "shape": "star",
+   "n": 12,
+   "speed": [
+    80,
+    220
+   ],
+   "life": [
+    0.5,
+    0.9
+   ],
+   "size": [
+    9,
+    2
+   ],
+   "grav": -60,
+   "spin": [
+    -6,
+    6
+   ],
+   "col": [
+    "#fff6c9",
+    "#f6cf55"
+   ],
+   "blend": "lighter"
+  }
+ ],
+ "build": [
+  {
+   "shape": "spark",
+   "n": 10,
+   "speed": [
+    60,
+    180
+   ],
+   "life": [
+    0.25,
+    0.45
+   ],
+   "size": [
+    2.5,
+    1
+   ],
+   "len": 0.03,
+   "grav": 400,
+   "col": [
+    "#ffffff",
+    "#9fd7ff"
+   ],
+   "blend": "lighter"
+  },
+  {
+   "shape": "smoke",
+   "n": 3,
+   "speed": [
+    10,
+    40
+   ],
+   "life": [
+    0.5,
+    0.8
+   ],
+   "size": [
+    8,
+    20
+   ],
+   "grav": -40,
+   "col": [
+    "#cfd3da",
+    "#8a8f98"
+   ],
+   "alpha": [
+    0.4,
+    0
+   ]
+  }
+ ],
+ "ko": [
+  {
+   "shape": "glow",
+   "n": 1,
+   "speed": [
+    0,
+    0
+   ],
+   "life": [
+    0.45,
+    0.45
+   ],
+   "size": [
+    40,
+    170
+   ],
+   "col": [
+    "#ffffff",
+    "#ff4f45"
+   ],
+   "alpha": [
+    1,
+    0
+   ],
+   "blend": "lighter"
+  },
+  {
+   "shape": "spark",
+   "n": 40,
+   "speed": [
+    300,
+    820
+   ],
+   "life": [
+    0.4,
+    0.9
+   ],
+   "size": [
+    4,
+    1
+   ],
+   "len": 0.06,
+   "grav": 600,
+   "drag": 1.2,
+   "col": [
+    "#ffffff",
+    "#ffd166",
+    "#ff3b2f"
+   ],
+   "blend": "lighter"
+  },
+  {
+   "shape": "star",
+   "n": 14,
+   "speed": [
+    120,
+    320
+   ],
+   "angle": [
+    200,
+    340
+   ],
+   "life": [
+    0.7,
+    1.2
+   ],
+   "size": [
+    11,
+    3
+   ],
+   "grav": 260,
+   "spin": [
+    -8,
+    8
+   ],
+   "col": [
+    "#fff6c9",
+    "#f6cf55"
+   ]
+  },
+  {
+   "shape": "smoke",
+   "n": 14,
+   "stagger": 0.05,
+   "speed": [
+    40,
+    160
+   ],
+   "life": [
+    1,
+    1.8
+   ],
+   "size": [
+    26,
+    90
+   ],
+   "grav": -90,
+   "drag": 1.6,
+   "col": [
+    "#6b625a",
+    "#2a2522"
+   ],
+   "alpha": [
+    0.6,
+    0
+   ]
+  },
+  {
+   "shape": "ring",
+   "n": 2,
+   "stagger": 0.12,
+   "speed": [
+    0,
+    0
+   ],
+   "life": [
+    0.5,
+    0.5
+   ],
+   "size": [
+    24,
+    160
+   ],
+   "width": 9,
+   "col": [
+    "#ffffff",
+    "#ff5a4f"
+   ],
+   "alpha": [
+    0.9,
+    0
+   ]
+  }
+ ]
+}
