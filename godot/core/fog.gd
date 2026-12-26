@@ -222,8 +222,8 @@ static func _walk(res: Dictionary, mb, viewer_ids: Array) -> Dictionary:
 				mode = SHOW
 			"move":
 				var was := _vis(st, id)
-				var own := not e.get("dodge", false)
-				var hides := (own and not (e.get("stay", false) and not STAY_HIDES)) or (not own and DODGE_HIDES)
+				var own: bool = not e.get("dodge", false)
+				var hides: bool = (own and not (e.get("stay", false) and not STAY_HIDES)) or (not own and DODGE_HIDES)
 				st.pos[id] = [e.to[0], e.to[1]]
 				if hides:
 					st.atk.erase(id)
@@ -248,7 +248,7 @@ static func _walk(res: Dictionary, mb, viewer_ids: Array) -> Dictionary:
 				tr[drone_key(id)] = [e.to[0], e.to[1]]
 				cells = [[e.to[0], e.to[1]]]
 				var tg = e.get("target")
-				if DRONE_REVEALS_TARGET and tg != null and st.pos.has(tg):
+				if DRONE_REVEALS_TARGET and tg != null and st.pos.has(tg) and not Hexes.eq(st.pos[tg], e.to):
 					cells.append(st.pos[tg].duplicate())
 				if DRONE_REVEALS_OWNER:
 					st.atk[id] = true
@@ -339,7 +339,7 @@ static func _walk(res: Dictionary, mb, viewer_ids: Array) -> Dictionary:
 			if not now.has(kk) and not tr.has(kk):
 				hid.append(kk)
 		tl.append({"i": i, "k": k, "ph": ph, "mode": mode, "units": now, "cells": cells, "revealed": rev, "hidden": hid})
-		before = now
+		before = now.duplicate()
 		# po zdarzeniu `out`/`sheephit` obiekt jest jeszcze w units (animacja), w kolejnym już nie
 		for kk in tr:
 			before.erase(kk)

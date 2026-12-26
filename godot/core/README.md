@@ -97,3 +97,32 @@ JOURNAL=1 node gen_vectors.js ../../../src/js/engine/combat.js combat_vectors_jo
 - `Rules.rules()` używa `zyl2: 3` jak `TBP` w JS (ma znaczenie tylko w trybie Testy, którego tu nie ma).
 - Boty nie są porównywane wektorami z JS (losowanie innej kolejności); logika = `dev/bots.js` + rozszerzenia z C#
   (drużyny, śledzenie owcy i drona w planie, unik Refleksem, wybór przesunięcia).
+
+## Mgła (`fog.gd` – `Fog`, `bot_fog.gd` – `BotFog`)
+
+Tryb „Mgła” (`docs/TRYB_MGLA.md`) nie zmienia `Combat.run` – czyta jego wynik i mówi, co widz widzi.
+Klucze widocznych obiektów: id gracza, `"sheep:<id Pasterza>"`, `"drone:<id Przemo>"` (dron tylko w chwili ataku).
+`viewer_ids` = `Fog.viewers(m, id)` (on + partner w 2v2); wspólny ekran odtwarzania w hotseat = `[]`.
+
+```gdscript
+var res := m.resolve(dec)                              # … decyzje jak zwykle
+var tl := Fog.timeline(res, m, viewer_ids)             # PRZED m.apply(): stan sprzed rundy
+for t in tl:                                           # po jednym wpisie na res.ev[t.i]
+	# t.mode: Fog.SHOW (animuj), Fog.HUD (tylko HP/eliminacja na pasku), Fog.VANISH (zgaś postać na polu from), Fog.SKIP
+	# t.units {klucz: hex} – widoczne po zdarzeniu; t.cells – pola ujawnione błyskiem; t.revealed / t.hidden; t.ph (3 = strefa)
+	pass
+m.apply(res, dec)
+var last_res := res
+# planowanie następnej rundy (dla każdego gracza w hotseat osobno):
+var view := Fog.planning_view(m, last_res, Fog.viewers(m, "p0"))   # 1. runda: planning_view(m, null, …)
+```
+
+- `Fog.visible_after_round(res, viewer_ids)` – swoi + kto zaatakował (atak, strzał, kij, szarża Byka, kałuża) i potem nie wykonał
+  własnego ruchu (ruch / skok / teleport; ruch owcy chowa owcę). Odrzut, przesunięcie Ciotki, unik i skok w miejscu nie chowają.
+- Przypadki brzegowe = stałe na górze `fog.gd` (`FORCED_MOVE_HIDES`, `DRONE_REVEALS_TARGET`, `POISON_REVEALS`, `EXTEND_LINES_TO_EDGE`, …).
+- Boty: osobna pamięć na bota – `mem = Fog.new_memory()`; po każdej rundzie (przed `apply`) `Fog.observe(mem, res, m, Fog.viewers(m, id), m.round)`;
+  plan `BotFog.plan(m, me, mem, rnd)`, decyzje `BotFog.push_choice / dodge_choice`, rozstawienie `BotFog.start_choice`.
+  `Fog.known_for_bot(mem, m, viewers)` daje rozkład pól każdego przeciwnika (ostatnio widziany + zasięg ruchu, nigdy niewidziany – od krawędzi);
+  `BotFog` losuje z niego pozycje do kopii partii i woła zwykły `Bot.plan` – prawdziwych pozycji przeciwników nie czyta.
+- Test: `godot --headless --path godot --script res://tests/test_fog.gd [-- liczba_partii]` (scenariusze + 200 partii botów w mgle
+  + test braku wycieku: zmiana ukrytych pozycji przeciwników nie zmienia planu bota przy tym samym ziarnie).

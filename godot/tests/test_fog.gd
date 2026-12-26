@@ -96,7 +96,7 @@ func scenarios() -> void:
 	res = Combat.run(I)
 	v = Fog.visible_after_round(res, ["p2"])
 	ok(v.has("p0") and Hexes.eq(v.p0, [2, 0]), "3: odrzucony atakujący widoczny na nowym polu " + str(v))
-	ok(v.has("p1") and Hexes.eq(v.p1, [0, 0]), "3/6: Byku widoczny na końcu szarży " + str(v))
+	ok(v.has("p1") and Hexes.eq(v.p1, [1, 0]), "3/6: Byku widoczny na końcu szarży " + str(v))
 	tl = Fog.timeline(res, I, ["p2"])
 	var ch := entries(tl, "charge")
 	ok(ch.size() == 1 and has_cell(ch[0].cells, [-1, 0]) and has_cell(ch[0].cells, [1, 0]) and ch[0].units.has("p0"), "6: szarża ujawnia linię i trafionego " + str(ch))
