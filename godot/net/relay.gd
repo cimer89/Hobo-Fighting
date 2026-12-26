@@ -10,6 +10,8 @@ var error_text := ""
 var history_loaded := false     # zaległe wiadomości (historia tematu) już odczytane
 var topic := ""
 var throttled_until := 0        # ms – serwer kazał zwolnić (HTTP 429)
+var rate_limited := true        # limit publikacji serwera (ntfy.sh: seria 60, potem 1/5 s) – NetChannel liczy żetony
+var interval_ms := 1000         # jak często odpytywać serwer (transporty z odpytywaniem – Firestore); ustawia NetSession
 
 func open(t: String) -> void:
 	topic = t

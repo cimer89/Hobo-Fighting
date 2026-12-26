@@ -13,17 +13,22 @@ static func run(flow) -> NetSession:
 	while true:
 		var resume := store.last_room()
 		var v
-		if code_hint != "":
+		if code_hint != "" and store.data.rooms.has(code_hint) and not store.data.rooms[code_hint].get("done", false):
+			v = ["resume", store.nick]    # link do pokoju, w którym już jestem (np. odświeżona karta gospodarza)
+			resume = code_hint
+			code_hint = ""
+		elif code_hint != "":
 			v = ["join", store.nick]      # link z kodem (?pokoj=ABCD) – od razu dołączanie
 		else:
-			flow._set_overlay(menu(flow._pick, store.nick, resume))
+			flow._set_overlay(menu(flow._pick, store.nick, resume, store))
 			v = await flow._ask("online_menu")
 		if str(v) == "back":
 			return null
 		if not (v is Array) or not (v[0] in ["create", "join", "resume"]):
 			continue
 		var nk := str(v[1]).strip_edges().substr(0, 14)
-		store.nick = nk if nk != "" else "Gracz"
+		if nk != "":
+			store.nick = nk
 		var code := ""
 		var host := false
 		match v[0]:
@@ -33,10 +38,15 @@ static func run(flow) -> NetSession:
 			"resume":
 				code = resume
 			"join":
-				code = await _ask_code(flow, code_hint)
+				if code_hint != "" and store.nick != "":
+					code = code_hint          # z linku i ze znanym nickiem – bez dodatkowego ekranu
+				else:
+					code = await _ask_code(flow, code_hint, store)
 				code_hint = ""
 				if code == "":
 					continue
+		if store.nick == "":
+			store.nick = "Gracz"
 		var s := NetSession.create(null, store, flow)
 		flow.add_child(s)
 		s.attach(flow)
@@ -67,19 +77,43 @@ static func _url_code() -> String:
 	var q = JavaScriptBridge.eval("(function(){try{return new URLSearchParams(location.search).get('pokoj')||''}catch(e){return ''}})()", true)
 	return NetRoom.clean_code(str(q)) if q != null else ""
 
-static func _ask_code(flow, hint: String) -> String:
+static func _ask_code(flow, hint: String, store: NetStore) -> String:
 	var txt := hint
 	while true:
-		flow._set_overlay(join(flow._pick, txt))
+		flow._set_overlay(join(flow._pick, txt, store))
 		var v = await flow._ask("online_join")
 		if v is Array and v[0] == "code":
 			var c := NetRoom.clean_code(str(v[1]))
+			if v.size() > 2 and str(v[2]).strip_edges() != "":
+				store.nick = str(v[2]).strip_edges().substr(0, 14)
 			if c.length() == 4:
 				return c
 			txt = c
 		elif str(v) == "back":
 			return ""
 	return ""
+
+## Link z kodem (?pokoj=ABCD): GameFlow od razu otwiera grę online (raz na uruchomienie).
+static var _link_used := false
+static func take_link() -> bool:
+	if _link_used:
+		return false
+	_link_used = true
+	return _url_code() != ""
+
+## Web: pole tekstowe przez okno prompt() przeglądarki – niezawodne na telefonie i komputerze
+## (klawiatura ekranowa Godota w przeglądarce bywa zawodna). on_set: wywołanie z nowym tekstem.
+static func _web_input(ed: LineEdit, title: String) -> void:
+	if not OS.has_feature("web"):
+		return
+	ed.editable = false
+	ed.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	ed.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and not e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			var r = JavaScriptBridge.eval("prompt(%s,%s)" % [JSON.stringify(title), JSON.stringify(ed.text)], true)
+			if r != null and r is String:
+				ed.text = r.substr(0, ed.max_length if ed.max_length > 0 else 64)
+				ed.text_changed.emit(ed.text))
 
 ## Łączenie z pokojem: czekamy na historię tematu (i fakt założenia pokoju).
 static func _connect(flow, s: NetSession, code: String, host: bool) -> String:
@@ -193,7 +227,7 @@ static func _link(code: String) -> String:
 	return code
 
 # ——————————————————————————————— ekrany
-static func menu(pick: Callable, nick: String, resume: String) -> Control:
+static func menu(pick: Callable, nick: String, resume: String, store: NetStore = null) -> Control:
 	var r := Screens._root()
 	var v := Screens._column(r, HoboTheme.SAFE_TOP + 40, 22)
 	v.add_child(HoboTheme.title("GRA ONLINE", 92))
@@ -210,6 +244,9 @@ static func menu(pick: Callable, nick: String, resume: String) -> Control:
 	ed.virtual_keyboard_enabled = true
 	ed.select_all_on_focus = true
 	_style_edit(ed)
+	_web_input(ed, "Twój nick")
+	if store:
+		ed.text_changed.connect(func(t: String): store.nick = t.strip_edges().substr(0, 14))
 	v.add_child(ed)
 	Screens._spacer(v)
 	if resume != "":
@@ -235,11 +272,22 @@ static func _style_edit(ed: LineEdit) -> void:
 	ed.add_theme_color_override("font_placeholder_color", Color(HoboTheme.MUTE, 0.6))
 	ed.add_theme_color_override("caret_color", HoboTheme.GOLD)
 
-static func join(pick: Callable, txt: String) -> Control:
+static func join(pick: Callable, txt: String, store: NetStore = null) -> Control:
 	var r := Screens._root()
-	var v := Screens._column(r, HoboTheme.SAFE_TOP + 60, 24)
+	var v := Screens._column(r, HoboTheme.SAFE_TOP + 40, 20)
 	v.add_child(HoboTheme.title("DOŁĄCZ", 92))
-	v.add_child(HoboTheme.label("Wpisz 4-literowy kod pokoju od gospodarza.", 28, HoboTheme.MUTE))
+	var nk := LineEdit.new()
+	nk.text = store.nick if store else ""
+	nk.placeholder_text = "Twój nick"
+	nk.max_length = 14
+	nk.custom_minimum_size = Vector2(0, 96)
+	nk.add_theme_font_size_override("font_size", 40)
+	nk.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_style_edit(nk)
+	_web_input(nk, "Twój nick")
+	v.add_child(HoboTheme.label("Twój nick", 24, HoboTheme.MUTE, HORIZONTAL_ALIGNMENT_LEFT))
+	v.add_child(nk)
+	v.add_child(HoboTheme.label("Kod pokoju od gospodarza (4 litery)", 24, HoboTheme.MUTE, HORIZONTAL_ALIGNMENT_LEFT))
 	var ed := LineEdit.new()
 	ed.text = txt
 	ed.placeholder_text = "KOD"
@@ -252,6 +300,7 @@ static func join(pick: Callable, txt: String) -> Control:
 	ed.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
 	ed.context_menu_enabled = false
 	_style_edit(ed)
+	_web_input(ed, "Kod pokoju (4 litery)")
 	v.add_child(ed)
 	var go := HoboTheme.button("DOŁĄCZ", "go", 120, 40)
 	go.disabled = txt.length() != 4
@@ -262,10 +311,10 @@ static func join(pick: Callable, txt: String) -> Control:
 			ed.text = c
 			ed.caret_column = c.length()
 		go.disabled = c.length() != 4)
-	ed.text_submitted.connect(func(t: String): pick.call(["code", t]))
-	go.pressed.connect(func(): pick.call(["code", ed.text]))
+	ed.text_submitted.connect(func(t: String): pick.call(["code", t, nk.text]))
+	go.pressed.connect(func(): pick.call(["code", ed.text, nk.text]))
 	v.add_child(go)
-	v.add_child(HoboTheme.label("Dotknij pola, żeby pokazać klawiaturę.", 22, HoboTheme.MUTE))
+	v.add_child(HoboTheme.label("Dotknij pola, żeby wpisać.", 22, HoboTheme.MUTE))
 	Screens._spacer(v)
 	var back := HoboTheme.button("WRÓĆ", "ghost", MIN_TAP)
 	back.pressed.connect(pick.bind("back"))

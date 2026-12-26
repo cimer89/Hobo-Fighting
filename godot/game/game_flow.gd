@@ -185,7 +185,7 @@ func _show_menu() -> void:
 	hud.visible = false
 	Sfx.music("music_menu")
 	_set_overlay(Screens.menu(_pick))
-	var v = await _ask("menu")
+	var v = "online" if OnlineScreens.take_link() else await _ask("menu")   # NET: link ?pokoj=KOD – od razu gra online
 	if v == "online":   # NET: lobby i wybór postaci w ui/online_screens.gd, potem zwykła partia
 		net = await OnlineScreens.run(self)
 		if net == null:

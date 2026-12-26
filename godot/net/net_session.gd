@@ -39,21 +39,36 @@ static func create(relay: NetRelay = null, st: NetStore = null, flow = null) -> 
 	s.store = st if st else NetStore.open()
 	if relay == null and factory.is_valid():
 		relay = factory.call(flow).relay
-	s.room = NetRoom.new(s.store, relay if relay else NtfyRelay.new())
+	s.room = NetRoom.new(s.store, relay if relay else FirestoreRelay.new(s.store))   # NtfyRelay.new() – alternatywa
 	return s
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# poziomy pasek stanu u góry (bez zawijania – inaczej przy zerowej szerokości rysował się litera pod literą)
 	_bar = HoboTheme.label("", 19, HoboTheme.INK)
-	_bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_bar.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_bar.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_bar.clip_text = true
+	_bar.add_theme_constant_override("outline_size", 6)
+	_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_bar.offset_left = 12
+	_bar.offset_right = -12
 	_bar.offset_top = maxf(6.0, HoboTheme.SAFE_TOP - 44)
 	_bar.offset_bottom = _bar.offset_top + 34
-	_bar.add_theme_constant_override("outline_size", 6)
 	add_child(_bar)
+
+var _hidden := false
+var _hid_t := 0
 
 func _process(_d: float) -> void:
 	var now := Time.get_ticks_msec()
+	# odpytywanie serwera: częściej, gdy czekamy na innych; rzadziej przy planowaniu i ukrytej karcie (limit odczytów)
+	if OS.has_feature("web") and now - _hid_t > 2000:
+		_hid_t = now
+		_hidden = bool(JavaScriptBridge.eval("document.hidden", true))
+	room.relay.interval_ms = 6000 if _hidden else (2500 if _planning else 1000)
 	room.tick(now)
 	var st := status_text()
 	if room.ver != _ver or st != _status:

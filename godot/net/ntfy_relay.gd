@@ -216,13 +216,15 @@ class _Http extends RefCounted:
 	var resp := PackedByteArray()
 	var err := ""
 	var t0 := 0
+	var headers := PackedStringArray()   # puste = domyślne (text/plain przy POST)
+	var _conn_host := ""
 
-	func start(m: int, p: String, b: String, now: int) -> void:
-		method = m; path = p; body = b
+	func start(m: int, p: String, b: String, now: int, hd := PackedStringArray()) -> void:
+		method = m; path = p; body = b; headers = hd
 		code = 0; resp = PackedByteArray(); err = ""; t0 = now
 		state = "run"
 		c.poll()
-		if c.get_status() == HTTPClient.STATUS_CONNECTED:
+		if c.get_status() == HTTPClient.STATUS_CONNECTED and _conn_host == host:
 			_send()
 		else:
 			c.close()
@@ -234,6 +236,7 @@ class _Http extends RefCounted:
 			if rest.contains(":"):
 				port = int(rest.get_slice(":", 1))
 				h = h.substr(0, h.length() - rest.length()) + rest.get_slice(":", 0)
+			_conn_host = host
 			var e := c.connect_to_host(h, port)
 			if e != OK:
 				_err("connect %d" % e)
@@ -245,7 +248,9 @@ class _Http extends RefCounted:
 		state = "idle"
 
 	func _send() -> void:
-		var hd := PackedStringArray(["Content-Type: text/plain"]) if method == HTTPClient.METHOD_POST else PackedStringArray()
+		var hd := headers
+		if hd.is_empty() and method == HTTPClient.METHOD_POST:
+			hd = PackedStringArray(["Content-Type: text/plain"])
 		var e := c.request(method, path, hd, body)
 		if e != OK:
 			_err("request %d" % e)

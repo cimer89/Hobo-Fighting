@@ -56,7 +56,7 @@ func poll(now_ms: int) -> Array:
 	_now = now_ms
 	if _tok_t < 0:
 		_tok_t = now_ms
-	tokens = minf(BUCKET, tokens + (now_ms - _tok_t) / REFILL_MS)
+	tokens = minf(BUCKET, tokens + (now_ms - _tok_t) / REFILL_MS) if relay.rate_limited else BUCKET
 	_tok_t = now_ms
 	var out := []
 	for body in relay.poll(now_ms):
