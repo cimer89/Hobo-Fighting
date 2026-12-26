@@ -93,8 +93,8 @@ static func menu(pick: Callable) -> Control:
 	var b2 := HoboTheme.button("SZYBKA GRA Z BOTEM", "normal", 104)
 	b2.pressed.connect(pick.bind("quick"))
 	v.add_child(b2)
-	var b3 := _btn2("GRA ONLINE", "etap 2", "ghost", 104)
-	b3.disabled = true
+	var b3 := _btn2("GRA ONLINE", "2–4 graczy, każdy na swoim telefonie", "normal", 104)
+	b3.pressed.connect(pick.bind("online"))   # NET: ui/online_screens.gd
 	v.add_child(b3)
 	return r
 

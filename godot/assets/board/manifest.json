@@ -1,0 +1,929 @@
+{
+ "_info": "Grafiki planszy (starówka). Generatory: src/*.py (cairo). Podmiana: patrz src/pack.py. Kotwica = punkt postawienia w px sprite'a.",
+ "sq": 0.8,
+ "plate": {
+  "ref_s": 80.0,
+  "anchor": [
+   86.0,
+   62.0
+  ],
+  "depth": 11.0
+ },
+ "files": {
+  "facades": {
+   "file": "facades.png",
+   "size": [
+    720,
+    512
+   ],
+   "note": "pierzeja kamienic; dół obrazka = linia chodnika",
+   "anchors": {
+    "grandma_window": [
+     64,
+     440,
+     58,
+     56
+    ],
+    "kebab_sign": [
+     263.0,
+     448
+    ],
+    "neon": [
+     448.0,
+     406
+    ],
+    "pub_windows": [
+     [
+      348,
+      454,
+      56,
+      42
+     ],
+     [
+      492,
+      454,
+      56,
+      42
+     ]
+    ],
+    "pub_door": [
+     448.0,
+     512
+    ]
+   }
+  },
+  "street_cobble": {
+   "file": "street_cobble.png",
+   "size": [
+    256,
+    256
+   ],
+   "note": "kostka brukowa – kafel bezszwowy (repeat)"
+  },
+  "sidewalk": {
+   "file": "sidewalk.png",
+   "size": [
+    256,
+    64
+   ],
+   "note": "płyty chodnika – kafel bezszwowy (repeat)"
+  },
+  "tape": {
+   "file": "tape.png",
+   "size": [
+    64,
+    16
+   ],
+   "note": "taśma straży miejskiej – kafel (repeat wzdłuż linii)"
+  }
+ },
+ "atlas": {
+  "file": "deco_atlas.png",
+  "size": [
+   1024,
+   1024
+  ]
+ },
+ "sprites": {
+  "glow_warm": {
+   "src": "src/sprites/glow_warm.png",
+   "region": [
+    2,
+    2,
+    256,
+    256
+   ],
+   "anchor": [
+    128.0,
+    128.0
+   ],
+   "note": "łuna addytywna (blend add)"
+  },
+  "lamp": {
+   "src": "src/sprites/lamp.png",
+   "region": [
+    260,
+    2,
+    70,
+    252
+   ],
+   "anchor": [
+    35.0,
+    248.0
+   ],
+   "note": "latarnia uliczna (stoi na chodniku)"
+  },
+  "plate_0": {
+   "src": "src/sprites/plate_0.png",
+   "region": [
+    332,
+    2,
+    176,
+    136
+   ],
+   "anchor": [
+    86.0,
+    62.0
+   ],
+   "note": "płyta pola gry (heks s=80, rzut 0.80)"
+  },
+  "plate_red_0": {
+   "src": "src/sprites/plate_red_0.png",
+   "region": [
+    510,
+    2,
+    176,
+    136
+   ],
+   "anchor": [
+    86.0,
+    62.0
+   ],
+   "note": "płyta pola gry (heks s=80, rzut 0.80)"
+  },
+  "plate_1": {
+   "src": "src/sprites/plate_1.png",
+   "region": [
+    688,
+    2,
+    176,
+    136
+   ],
+   "anchor": [
+    86.0,
+    62.0
+   ],
+   "note": "płyta pola gry (heks s=80, rzut 0.80)"
+  },
+  "plate_red_1": {
+   "src": "src/sprites/plate_red_1.png",
+   "region": [
+    2,
+    260,
+    176,
+    136
+   ],
+   "anchor": [
+    86.0,
+    62.0
+   ],
+   "note": "płyta pola gry (heks s=80, rzut 0.80)"
+  },
+  "plate_2": {
+   "src": "src/sprites/plate_2.png",
+   "region": [
+    180,
+    260,
+    176,
+    136
+   ],
+   "anchor": [
+    86.0,
+    62.0
+   ],
+   "note": "płyta pola gry (heks s=80, rzut 0.80)"
+  },
+  "plate_red_2": {
+   "src": "src/sprites/plate_red_2.png",
+   "region": [
+    358,
+    260,
+    176,
+    136
+   ],
+   "anchor": [
+    86.0,
+    62.0
+   ],
+   "note": "płyta pola gry (heks s=80, rzut 0.80)"
+  },
+  "guard": {
+   "src": "src/sprites/guard.png",
+   "region": [
+    536,
+    260,
+    92,
+    100
+   ],
+   "anchor": [
+    44.0,
+    98.0
+   ],
+   "note": "strażnik miejski na hulajnodze"
+  },
+  "barman_tray": {
+   "src": "src/sprites/barman_tray.png",
+   "region": [
+    630,
+    260,
+    64,
+    86
+   ],
+   "anchor": [
+    30.0,
+    86.0
+   ],
+   "note": "barman w drzwiach pubu z tacą (koniec gry)"
+  },
+  "bubble": {
+   "src": "src/sprites/bubble.png",
+   "region": [
+    696,
+    260,
+    176,
+    84
+   ],
+   "anchor": [
+    26.0,
+    80.0
+   ],
+   "note": "dymek (napis w Godot)"
+  },
+  "barman": {
+   "src": "src/sprites/barman.png",
+   "region": [
+    874,
+    260,
+    64,
+    74
+   ],
+   "anchor": [
+    30.0,
+    74.0
+   ],
+   "note": "barman w drzwiach pubu z kuflem (KO)"
+  },
+  "sleeper_sit": {
+   "src": "src/sprites/sleeper_sit.png",
+   "region": [
+    940,
+    260,
+    64,
+    74
+   ],
+   "anchor": [
+    32.0,
+    72.0
+   ],
+   "note": "gość siedzi i klaszcze (koniec gry)"
+  },
+  "garden_table": {
+   "src": "src/sprites/garden_table.png",
+   "region": [
+    2,
+    398,
+    110,
+    72
+   ],
+   "anchor": [
+    55.0,
+    68.0
+   ],
+   "note": "stolik ogródka z krzesłami (kufle osobno)"
+  },
+  "bin": {
+   "src": "src/sprites/bin.png",
+   "region": [
+    114,
+    398,
+    66,
+    66
+   ],
+   "anchor": [
+    33.0,
+    64.0
+   ],
+   "note": "śmietnik (korpus)"
+  },
+  "cart": {
+   "src": "src/sprites/cart.png",
+   "region": [
+    182,
+    398,
+    84,
+    66
+   ],
+   "anchor": [
+    40.0,
+    64.0
+   ],
+   "note": "wózek z marketu"
+  },
+  "glow_dot": {
+   "src": "src/sprites/glow_dot.png",
+   "region": [
+    268,
+    398,
+    64,
+    64
+   ],
+   "anchor": [
+    32.0,
+    32.0
+   ],
+   "note": "łuna addytywna (blend add)"
+  },
+  "glow_red": {
+   "src": "src/sprites/glow_red.png",
+   "region": [
+    334,
+    398,
+    64,
+    64
+   ],
+   "anchor": [
+    32.0,
+    32.0
+   ],
+   "note": "łuna addytywna (blend add)"
+  },
+  "glow_blue": {
+   "src": "src/sprites/glow_blue.png",
+   "region": [
+    400,
+    398,
+    64,
+    64
+   ],
+   "anchor": [
+    32.0,
+    32.0
+   ],
+   "note": "łuna addytywna (blend add)"
+  },
+  "bench": {
+   "src": "src/sprites/bench.png",
+   "region": [
+    466,
+    398,
+    150,
+    64
+   ],
+   "anchor": [
+    75.0,
+    62.0
+   ],
+   "note": "ławka"
+  },
+  "moon": {
+   "src": "src/sprites/moon.png",
+   "region": [
+    618,
+    398,
+    64,
+    64
+   ],
+   "anchor": [
+    32.0,
+    32.0
+   ],
+   "note": "księżyc"
+  },
+  "grandma": {
+   "src": "src/sprites/grandma.png",
+   "region": [
+    684,
+    398,
+    64,
+    62
+   ],
+   "anchor": [
+    30.0,
+    62.0
+   ],
+   "note": "babcia w oknie (do pasa) – wysuwa się zza parapetu"
+  },
+  "casement_l": {
+   "src": "src/sprites/casement_l.png",
+   "region": [
+    750,
+    398,
+    30,
+    58
+   ],
+   "anchor": [
+    0.0,
+    0.0
+   ],
+   "note": "skrzydło okna babci (zawias przy krawędzi)"
+  },
+  "casement_r": {
+   "src": "src/sprites/casement_r.png",
+   "region": [
+    782,
+    398,
+    30,
+    58
+   ],
+   "anchor": [
+    30.0,
+    0.0
+   ],
+   "note": "skrzydło okna babci (zawias przy krawędzi)"
+  },
+  "cat_jump": {
+   "src": "src/sprites/cat_jump.png",
+   "region": [
+    814,
+    398,
+    60,
+    58
+   ],
+   "anchor": [
+    30.0,
+    58.0
+   ],
+   "note": "kot wyskakuje z sykiem"
+  },
+  "umbrella": {
+   "src": "src/sprites/umbrella.png",
+   "region": [
+    876,
+    398,
+    140,
+    56
+   ],
+   "anchor": [
+    70.0,
+    56.0
+   ],
+   "note": "parasol ogródka (faluje)"
+  },
+  "sleeper": {
+   "src": "src/sprites/sleeper.png",
+   "region": [
+    2,
+    472,
+    136,
+    50
+   ],
+   "anchor": [
+    68.0,
+    46.0
+   ],
+   "note": "śpiący gość (leży)"
+  },
+  "cone": {
+   "src": "src/sprites/cone.png",
+   "region": [
+    140,
+    472,
+    34,
+    46
+   ],
+   "anchor": [
+    17.0,
+    43.0
+   ],
+   "note": "pachołek drogowy"
+  },
+  "puff": {
+   "src": "src/sprites/puff.png",
+   "region": [
+    176,
+    472,
+    56,
+    46
+   ],
+   "anchor": [
+    28.0,
+    40.0
+   ],
+   "note": "kłąb pary / dymu"
+  },
+  "ticket": {
+   "src": "src/sprites/ticket.png",
+   "region": [
+    234,
+    472,
+    96,
+    46
+   ],
+   "anchor": [
+    48.0,
+    44.0
+   ],
+   "note": "mandat (napis MANDAT −1 w Godot)"
+  },
+  "shoes": {
+   "src": "src/sprites/shoes.png",
+   "region": [
+    332,
+    472,
+    46,
+    44
+   ],
+   "anchor": [
+    23.0,
+    0.0
+   ],
+   "note": "buty na kablu (kołyszą się)"
+  },
+  "fan_a": {
+   "src": "src/sprites/fan_a.png",
+   "region": [
+    380,
+    472,
+    30,
+    40
+   ],
+   "anchor": [
+    15.0,
+    40.0
+   ],
+   "note": "kibic w oknie (sylwetka z szalikiem)"
+  },
+  "fan_b": {
+   "src": "src/sprites/fan_b.png",
+   "region": [
+    412,
+    472,
+    30,
+    40
+   ],
+   "anchor": [
+    15.0,
+    40.0
+   ],
+   "note": "kibic w oknie (sylwetka z szalikiem)"
+  },
+  "cat_tail": {
+   "src": "src/sprites/cat_tail.png",
+   "region": [
+    444,
+    472,
+    14,
+    36
+   ],
+   "anchor": [
+    8.0,
+    35.0
+   ],
+   "note": "ogon kota (macha)"
+  },
+  "cat_nose": {
+   "src": "src/sprites/cat_nose.png",
+   "region": [
+    460,
+    472,
+    40,
+    34
+   ],
+   "anchor": [
+    20.0,
+    34.0
+   ],
+   "note": "kot zatyka nos łapą (kałuża)"
+  },
+  "dog": {
+   "src": "src/sprites/dog.png",
+   "region": [
+    502,
+    472,
+    54,
+    34
+   ],
+   "anchor": [
+    26.0,
+    32.0
+   ],
+   "note": "jamnik (szczeka na owcę)"
+  },
+  "pigeon_stand": {
+   "src": "src/sprites/pigeon_stand.png",
+   "region": [
+    558,
+    472,
+    38,
+    32
+   ],
+   "anchor": [
+    18.0,
+    30.0
+   ],
+   "note": "gołąb stoi"
+  },
+  "pigeon_peck": {
+   "src": "src/sprites/pigeon_peck.png",
+   "region": [
+    598,
+    472,
+    38,
+    32
+   ],
+   "anchor": [
+    18.0,
+    30.0
+   ],
+   "note": "gołąb dziobie"
+  },
+  "pigeon_fly_a": {
+   "src": "src/sprites/pigeon_fly_a.png",
+   "region": [
+    638,
+    472,
+    38,
+    32
+   ],
+   "anchor": [
+    19.0,
+    22.0
+   ],
+   "note": "gołąb w locie (2 klatki)"
+  },
+  "pigeon_fly_b": {
+   "src": "src/sprites/pigeon_fly_b.png",
+   "region": [
+    678,
+    472,
+    38,
+    32
+   ],
+   "anchor": [
+    19.0,
+    22.0
+   ],
+   "note": "gołąb w locie (2 klatki)"
+  },
+  "manhole": {
+   "src": "src/sprites/manhole.png",
+   "region": [
+    718,
+    472,
+    68,
+    32
+   ],
+   "anchor": [
+    34.0,
+    16.0
+   ],
+   "note": "pokrywa studzienki (podskakuje)"
+  },
+  "beacon": {
+   "src": "src/sprites/beacon.png",
+   "region": [
+    788,
+    472,
+    28,
+    30
+   ],
+   "anchor": [
+    14.0,
+    28.0
+   ],
+   "note": "kogut (klosz – kolor światła z modulacji)"
+  },
+  "beacon_red": {
+   "src": "src/sprites/beacon_red.png",
+   "region": [
+    818,
+    472,
+    28,
+    30
+   ],
+   "anchor": [
+    14.0,
+    28.0
+   ],
+   "note": "kogut czerwony (zapalony)"
+  },
+  "beacon_blue": {
+   "src": "src/sprites/beacon_blue.png",
+   "region": [
+    848,
+    472,
+    28,
+    30
+   ],
+   "anchor": [
+    14.0,
+    28.0
+   ],
+   "note": "kogut niebieski (zapalony)"
+  },
+  "newspaper": {
+   "src": "src/sprites/newspaper.png",
+   "region": [
+    878,
+    472,
+    42,
+    28
+   ],
+   "anchor": [
+    21.0,
+    14.0
+   ],
+   "note": "gazeta na twarzy"
+  },
+  "sill": {
+   "src": "src/sprites/sill.png",
+   "region": [
+    922,
+    472,
+    74,
+    26
+   ],
+   "anchor": [
+    37.0,
+    2.0
+   ],
+   "note": "parapet z doniczką pelargonii (przed babcią)"
+  },
+  "mug": {
+   "src": "src/sprites/mug.png",
+   "region": [
+    998,
+    472,
+    22,
+    24
+   ],
+   "anchor": [
+    9.0,
+    22.0
+   ],
+   "note": "kufel na stoliku"
+  },
+  "zzz": {
+   "src": "src/sprites/zzz.png",
+   "region": [
+    2,
+    524,
+    22,
+    24
+   ],
+   "anchor": [
+    11.0,
+    21.0
+   ],
+   "note": "litera „z” śpiącego (unosi się)"
+  },
+  "cat_peek": {
+   "src": "src/sprites/cat_peek.png",
+   "region": [
+    26,
+    524,
+    40,
+    22
+   ],
+   "anchor": [
+    20.0,
+    22.0
+   ],
+   "note": "kot wygląda ze śmietnika"
+  },
+  "bin_lid": {
+   "src": "src/sprites/bin_lid.png",
+   "region": [
+    68,
+    524,
+    74,
+    20
+   ],
+   "anchor": [
+    37.0,
+    17.0
+   ],
+   "note": "pokrywa śmietnika (podskakuje)"
+  },
+  "slipper": {
+   "src": "src/sprites/slipper.png",
+   "region": [
+    144,
+    524,
+    34,
+    18
+   ],
+   "anchor": [
+    17.0,
+    15.0
+   ],
+   "note": "kapeć babci"
+  },
+  "shoe": {
+   "src": "src/sprites/shoe.png",
+   "region": [
+    180,
+    524,
+    28,
+    18
+   ],
+   "anchor": [
+    14.0,
+    14.0
+   ],
+   "note": "but na bruku (spadł z kabla)"
+  },
+  "mug_tipped": {
+   "src": "src/sprites/mug_tipped.png",
+   "region": [
+    210,
+    524,
+    30,
+    16
+   ],
+   "anchor": [
+    12.0,
+    14.0
+   ],
+   "note": "kufel przewrócony"
+  },
+  "foam_spill": {
+   "src": "src/sprites/foam_spill.png",
+   "region": [
+    242,
+    524,
+    46,
+    14
+   ],
+   "anchor": [
+    23.0,
+    8.0
+   ],
+   "note": "rozlane piwo"
+  },
+  "bulb_on": {
+   "src": "src/sprites/bulb_on.png",
+   "region": [
+    290,
+    524,
+    14,
+    14
+   ],
+   "anchor": [
+    7.0,
+    7.0
+   ],
+   "note": "żarówka szyldu kebabu"
+  },
+  "bulb_off": {
+   "src": "src/sprites/bulb_off.png",
+   "region": [
+    306,
+    524,
+    14,
+    14
+   ],
+   "anchor": [
+    7.0,
+    7.0
+   ],
+   "note": "żarówka szyldu kebabu"
+  },
+  "bottle_g": {
+   "src": "src/sprites/bottle_g.png",
+   "region": [
+    322,
+    524,
+    30,
+    12
+   ],
+   "anchor": [
+    15.0,
+    6.0
+   ],
+   "note": "butelka (leży, turla się)"
+  },
+  "bottle_b": {
+   "src": "src/sprites/bottle_b.png",
+   "region": [
+    354,
+    524,
+    30,
+    12
+   ],
+   "anchor": [
+    15.0,
+    6.0
+   ],
+   "note": "butelka (leży, turla się)"
+  },
+  "moth": {
+   "src": "src/sprites/moth.png",
+   "region": [
+    386,
+    524,
+    12,
+    10
+   ],
+   "anchor": [
+    6.0,
+    5.0
+   ],
+   "note": "ćma przy latarni"
+  },
+  "feather": {
+   "src": "src/sprites/feather.png",
+   "region": [
+    400,
+    524,
+    16,
+    8
+   ],
+   "anchor": [
+    8.0,
+    4.0
+   ],
+   "note": "piórko"
+  }
+ }
+}

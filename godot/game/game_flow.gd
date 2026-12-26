@@ -56,6 +56,7 @@ var teams := false
 var fog_mode := false    # tryb Mgła (widoczność liczy core/fog.gd – integracja, gdy API będzie gotowe)
 var human := [true, false, false, false]
 var picks := ["", "", "", ""]
+var net: NetSession = null   # NET: gra online – źródło planów/decyzji graczy zdalnych (null = gra lokalna)
 
 # ——————————————————————————————————————————— start
 func _ready() -> void:
@@ -114,9 +115,7 @@ func _layout() -> void:
 	if m == null or board == null:
 		return
 	var vs := _vp()
-	var avail_h := vs.y - TOP_RES - BOTTOM_RES
-	board.setup(m.br, vs.x - 16.0, avail_h)
-	_world_base = Vector2(vs.x / 2.0, TOP_RES + avail_h / 2.0 + board.s * 0.75)
+	_world_base = board.fit_screen(m.br, vs, TOP_RES, BOTTOM_RES)   # PLANSZA-LAYOUT: plansza jak największa nad panelem
 	world.position = _world_base
 	for u in units.values():
 		u.set_base_w(board.s * 0.95)
@@ -187,6 +186,14 @@ func _show_menu() -> void:
 	Sfx.music("music_menu")
 	_set_overlay(Screens.menu(_pick))
 	var v = await _ask("menu")
+	if v == "online":   # NET: lobby i wybór postaci w ui/online_screens.gd, potem zwykła partia
+		net = await OnlineScreens.run(self)
+		if net == null:
+			_show_menu()
+			return
+		fog_mode = bool(net.room.start_info().fog)
+		_start_match()
+		return
 	if v == "quick":
 		n_players = 2; teams = false; human = [true, false, false, false]
 		_start_selection()
@@ -279,6 +286,8 @@ func _start_match() -> void:
 			"strat": ["agresywny", "przewidujący", "ostrożny"][rng.randi() % 3]})
 	var seed_txt := "g%d" % rng.randi()
 	m = Match.create(cfg, seed_txt)
+	if net:   # NET: partia z faktu „start” gospodarza (wspólne ziarno, miejsca, postacie)
+		m = net.make_match(); seed_txt = m.seed; n_players = m.players.size(); teams = m.teams
 	rnd = Combat.rng(seed_txt + ":ui")
 	if auto_cfg.get("bonus", 0) > 0:   # tylko testy: wszyscy zaczynają z bonusem (np. 6 = Refleks)
 		for p in m.players:
@@ -340,11 +349,11 @@ func _spawn_unit(p) -> UnitView:
 func _placement() -> void:
 	var hc := 0
 	for p in m.players:
-		if not p.is_bot:
+		if not p.is_bot and (net == null or net.is_local(p.id)):   # NET: online liczy się tylko lokalny gracz
 			hc += 1
 	var ring := Eng.board(m.br).filter(func(h): return Eng.hlen(h) == m.br)
 	for p in m.players:
-		if p.is_bot:
+		if p.is_bot or (net and not net.should_ask_place(p.id)):   # NET: zdalni rozstawiają się u siebie
 			continue
 		if hc > 1:
 			for u in units.values():
@@ -363,7 +372,10 @@ func _placement() -> void:
 		await u.pop_in()
 		Sfx.play("jump", 0.6)
 		await _wait(0.35)
-	m.auto_place(rnd)
+	if net:   # NET: zobowiązanie, czekanie na wszystkich, wspólne rozstawienie reszty
+		await net.sync_placement(self)
+	else:
+		m.auto_place(rnd)
 	# odsłonięcie wszystkich pozycji
 	hud.bottom_clear()
 	for p in m.players:
@@ -374,6 +386,9 @@ func _placement() -> void:
 		u.pop_in()
 		Sfx.play("step", 0.5)
 		await _wait(0.12)
+	if net and net.fog:   # NET: Mgła – widać tylko swoich
+		await _wait(0.2)
+		net.fog_planning(self)
 	hud.show_banner("POZYCJE STARTOWE", HoboTheme.GOLD, 0.8)
 	var go := HoboTheme.button("ZACZYNAMY", "go", 110, 36)
 	go.pressed.connect(_pick.bind("go"))
@@ -392,15 +407,19 @@ func _round_loop() -> void:
 		await _wait(0.8)
 		# planowanie
 		var humans := []
+		if net:   # NET: Mgła – widok planowania mojego gracza
+			net.fog_planning(self)
 		for p in m.alive_players():
 			if p.is_bot:
-				m.plans[p.id] = Bot.plan(m, p, rnd)
-			else:
+				m.plans[p.id] = net.bot_plan(m, p) if net else Bot.plan(m, p, rnd)   # NET: boty deterministycznie u wszystkich
+			elif net == null or (net.is_local(p.id) and net.need_plan(m)):   # NET: zdalni gracze planują u siebie
 				humans.append(p)
 		for p in humans:
 			if humans.size() > 1:
 				await _handover(p.name, p.ch, "Zaplanuje rundę %d." % m.round, _ring_of(p))
 			await _plan_for(p)
+		if net:   # NET: commit-reveal – czekamy na plany wszystkich
+			await net.sync_plans(self)
 		await _resolve_and_animate()
 		if m.over():
 			break
@@ -463,7 +482,11 @@ func _plan_for(p) -> void:
 		elif v == "ok" and complete:
 			Sfx.play("confirm")
 			break
+		elif v == "net_afk":   # NET: czas minął (AFK) – postać stoi w miejscu
+			break
 	m.plans[p.id] = plan
+	if net:   # NET: zobowiązanie (skrót planu); plan jawny dopiero, gdy wszyscy się zobowiążą
+		net.commit_plan(m, plan)
 	_clear_opts()
 	hud.bottom_clear()
 
@@ -527,12 +550,12 @@ func _plan_panel(p, plan: Array, ph: int, act: String, acts: Array, complete: bo
 	hud.bottom_add(hint)
 	var btns := []
 	for a in acts:
-		var b := HoboTheme.button(a.label, "normal", 96 if acts.size() < 4 else 80, 28 if acts.size() < 4 else 26)
+		var b := HoboTheme.button(a.label, "normal", 96 if acts.size() < 4 else 88, 28 if acts.size() < 4 else 17)   # PLANSZA-LAYOUT
 		HoboTheme.color_button(b, Eng.color(p.ch), a.t == act)
 		b.disabled = a.disabled
 		b.pressed.connect(_pick.bind(["act", a.t]))
 		btns.append(b)
-	hud.bottom_row(btns, 2 if acts.size() == 4 else acts.size())
+	hud.bottom_row(btns, acts.size())   # PLANSZA-LAYOUT: 4 akcje (Pasterz) w jednym rzędzie – panel nie zachodzi na planszę
 	var ok := HoboTheme.button("ZATWIERDŹ PLAN", "go", 96, 34)
 	ok.disabled = not complete
 	ok.pressed.connect(_pick.bind("ok"))
@@ -579,6 +602,8 @@ func _resolve_and_animate() -> void:
 	_play_panel()
 	for guard in 40:
 		res = m.resolve(dec)
+		if net:   # NET: Mgła – oś widoczności mojego gracza
+			net.fog_timeline(m, res)
 		var ev: Array = res.ev
 		var od := m.open_decisions(res, dec)
 		var stop := ev.size()
@@ -609,9 +634,16 @@ func _resolve_and_animate() -> void:
 		_play_panel()
 	_end_fast()
 	hud.bottom_clear()
+	if net:   # NET: pamięć botów w Mgle, wynik do widoku planowania
+		net.observe(m, res)
 	var out := m.apply(res, dec)
+	if net:   # NET: skrót stanu (kontrola zgodności klientów)
+		net.after_round(m)
 	_sync_units()
 	await _wait(0.4)
+	for uu in units.values():   # ANIM: po rundzie postacie w spoczynku, nic nie zostaje na ekranie
+		uu.settle()
+	fxl.clear_all()   # ANIM
 	await _round_summary(res, hp0)
 	if WHEEL_ENABLED:
 		for id in out.lost:
@@ -657,6 +689,8 @@ func _log(s: String) -> void:
 func _decide_push(d, res) -> Array:
 	var by = m.player(str(d.by))
 	_end_fast()
+	if net and not net.ask_local(m, d, res):   # NET: decyzja bota / gracza zdalnego / z historii
+		return await net.remote_decision(self, d, res)
 	if by.is_bot:
 		return Bot.push_choice(m, {"by": d.by, "id": d.id, "pos": d.pos}, res, rnd)
 	hud.bottom_clear()
@@ -666,11 +700,15 @@ func _decide_push(d, res) -> Array:
 	var v = await _ask("push", {"d": d, "res": res})
 	_clear_opts()
 	_play_panel()
+	if net:   # NET: moja decyzja do pozostałych
+		net.send_decision(m, d, v[1])
 	return v[1]
 
 func _decide_dodge(d):
 	var p = m.player(str(d.id))
 	_end_fast()
+	if net and not net.ask_local(m, d, {}):   # NET: decyzja bota / gracza zdalnego / z historii
+		return await net.remote_decision(self, d, {})
 	if p.is_bot:
 		return Bot.dodge_choice(m, d.id)
 	hud.show_banner("REFLEKS!", HoboTheme.MAGIC, 0.5)
@@ -683,6 +721,8 @@ func _decide_dodge(d):
 	var v = await _ask("dodge", {"d": d})
 	_clear_opts()
 	_play_panel()
+	if net:   # NET: moja decyzja do pozostałych
+		net.send_decision(m, d, v[1] if v is Array else null)
 	return v[1] if v is Array else null
 
 # ——— odtwarzanie zdarzeń (kolejność i znaczenie jak fx/anim.js) ———
@@ -692,12 +732,17 @@ func _animate(ev: Array, from: int, to: int) -> void:
 	while i < to and i < ev.size():
 		var e: Dictionary = ev[i]
 		var u: UnitView = units.get(str(e.get("id", "")))
+		if net and net.fog_skip(self, i, e):   # NET: Mgła – zdarzenie niewidoczne dla mnie (bez animacji)
+			i += 1
+			continue
 		anim_event.emit(e.k)
+		board.on_event(e)   # GAG-HOOK: gagi otoczenia (tylko dekoracja)
 		stats["ev_" + str(e.k)] = int(stats.get("ev_" + str(e.k), 0)) + 1
 		match e.k:
 			"phase":
 				hud.show_banner("FAZA " + Rules.PHASE_NAMES[clampi(int(e.ph), 0, 2)], HoboTheme.GOLD, 0.6)
 				Sfx.play("phase", 0.7)
+				fxl.src = Vector2.INF   # ANIM: nowa faza – brak sprawcy (strefa, trucizna)
 				_log("— Faza %s —" % Rules.PHASE_NAMES[clampi(int(e.ph), 0, 2)])
 				await _wait(0.9)
 			"move":
@@ -705,14 +750,12 @@ func _animate(ev: Array, from: int, to: int) -> void:
 					if u:
 						_log(_nm(e.id) + " teleportuje się")
 						Sfx.play("teleport", 0.8)
-						fxl.burst(u.position + Vector2(0, -30), HoboTheme.MAGIC)
 						u.hex = Eng.hx(e.to)
-						await u.teleport_to(board.pos_of(e.to))
-						fxl.burst(u.position + Vector2(0, -30), HoboTheme.MAGIC)
+						await u.teleport_to(board.pos_of(e.to))   # ANIM: dym, „PSSST” i zniknięcie/pojawienie w UnitView
 				else:
 					# ruchy z tej samej fazy odtwarzane jednocześnie (jak w JS)
 					var batch := [e]
-					while i + 1 < to and ev[i + 1].k == "move" and ev[i + 1].get("ph") == e.get("ph") and bool(ev[i + 1].get("dodge", false)) == bool(e.get("dodge", false)) and not ev[i + 1].get("tele", false):
+					while i + 1 < to and ev[i + 1].k == "move" and ev[i + 1].get("ph") == e.get("ph") and bool(ev[i + 1].get("dodge", false)) == bool(e.get("dodge", false)) and not ev[i + 1].get("tele", false) and (net == null or net.fog_show(i + 1)):   # NET: Mgła
 						i += 1
 						batch.append(ev[i])
 					await _anim_moves(batch)
@@ -728,12 +771,13 @@ func _animate(ev: Array, from: int, to: int) -> void:
 					u.cast(board.pos_of(e.to))
 				var sv := _ensure_sheep(str(e.id), Eng.hx(e.to))
 				Sfx.play("sheep")
-				fxl.burst(sv.position + Vector2(0, -20), Color.WHITE)
+				fxl.play("wool", sv.position + Vector2(0, -20))   # ANIM
 				await sv.pop_in()
 				await _wait(0.25)
 			"droneon":
 				if u:
-					_ensure_drone(str(e.id), int(e.get("n", 1)))
+					var dr0 := _ensure_drone(str(e.id), int(e.get("n", 1)))
+					fxl.play("build", dr0.position)   # ANIM
 					Sfx.play("drone", 0.7)
 					fxl.text(u.head_pos(), "Dron %d/3" % int(e.get("n", 1)), HoboTheme.INFO, 34)
 					_log(_nm(e.id) + " składa drona (%d/3)" % int(e.get("n", 1)))
@@ -747,40 +791,46 @@ func _animate(ev: Array, from: int, to: int) -> void:
 				pass
 			"dmg":
 				var batch := [e]
-				while i + 1 < to and ev[i + 1].k == "dmg" and ev[i + 1].get("ph") == e.get("ph") and ev[i + 1].get("w") == e.get("w"):
+				while i + 1 < to and ev[i + 1].k == "dmg" and ev[i + 1].get("ph") == e.get("ph") and ev[i + 1].get("w") == e.get("w") and (net == null or net.fog_show(i + 1)):   # NET: Mgła
 					i += 1
 					batch.append(ev[i])
 				await _anim_dmg(batch)
 			"shield":
 				if u:
-					u.shield_fx()
-					fxl.text(u.head_pos(), "TARCZA", HoboTheme.INFO, 46)
-					fxl.burst(u.position + Vector2(0, -40), HoboTheme.INFO)
-					Sfx.play("shield")
+					u.shield_fx()   # ANIM: bańka + odłamki
+					fxl.ono(u.mid_pos() + Vector2(0, -u.height_px() * 0.4), "DZYŃ!", HoboTheme.INFO, 1.0, 0.7)   # ANIM
+					fxl.text(u.head_pos() + Vector2(0, -30), "TARCZA", HoboTheme.INFO, 40)
+					Sfx.play("sfx_tarcza")   # ANIM
 					_log(_nm(e.id) + ": tarcza blokuje")
 					await _wait(0.7)
 			"charge":
 				if u:
 					var dest := board.pos_of(e.to)
 					_log(_nm(e.id) + " szarżuje!")
-					fxl.line(u.position, dest, Color("ff9a3c"), 12.0, 0.8)
-					Sfx.play("charge")
+					var from0 := u.position   # ANIM
+					Sfx.play("sfx_szarza")   # ANIM
 					u.hex = Eng.hx(e.to)
-					await u.charge_to(dest, maxf(0.52, 0.26 * maxi(1, int(e.get("steps", 1)))))
+					await u.charge_to(dest, maxf(0.52, 0.26 * maxi(1, int(e.get("steps", 1)))))   # ANIM: kurz, linie pędu, duchy
+					fxl.src = from0   # ANIM: sprawca – trafieni lecą w kierunku szarży
 					if e.get("hit", false):
-						fxl.burst(dest + Vector2(0, -40), Eng.color("Byku"), 1.4)
-						Sfx.play("crash")
+						fxl.play("impact", dest + Vector2(0, -40))   # ANIM
+						fxl.ono(dest + Vector2(0, -u.height_px() * 0.8), "ŁUBUDU!", FxLayer.BANG, 1.25, 0.8)   # ANIM
+						fxl.hitstop(0.07)   # ANIM
+						Sfx.play("sfx_zderzenie")   # ANIM
+						Sfx.play("sfx_tlum_ooo", 0.6)   # ANIM
 						_shake(14)
 						await _wait(0.25)
 					else:
+						fxl.play("land", dest + Vector2(0, 8))   # ANIM
+						fxl.ko_stars(u, 1.0)   # ANIM: gwiazdki po zderzeniu ze ścianą
 						fxl.text(dest + Vector2(0, -60), "ŚCIANA", HoboTheme.MUTE, 44)
-						Sfx.play("crash", 0.6)
+						Sfx.play("sfx_zderzenie", 0.6)   # ANIM
 						_shake(8)
 						await _wait(0.7)
 			"knock":
 				if u:
 					_log(_nm(e.id) + " odrzucony")
-					Sfx.play("knock")
+					Sfx.play("sfx_cios_ciezki", 0.8)   # ANIM
 					u.hex = Eng.hx(e.to)
 					await u.slide_to(board.pos_of(e.to), 0.42, 0.8)
 			"scharge":
@@ -791,8 +841,13 @@ func _animate(ev: Array, from: int, to: int) -> void:
 					_log(_nm(e.id) + " tworzy kałużę")
 					if u:
 						await u.cast(dest)
-					Sfx.play("splash")
-					fxl.burst(dest, HoboTheme.POISON, 1.2)
+						# ANIM: butelka leci po łuku i rozbija się
+						fxl.projectile(WeaponFx.hand(u), dest, board.s * 1.2, 0.42, FxLayer.PROJ_BOTTLE)
+						await _wait(0.42)
+					Sfx.play("sfx_kaluza")   # ANIM
+					fxl.play("splash", dest)   # ANIM
+					fxl.play("toxic", dest, {"scale": 1.2})   # ANIM
+					fxl.ono(dest + Vector2(0, -board.s * 0.9), "CHLUP!", Color("c6f56a"), 0.9, 0.6)   # ANIM
 					vis_puddles[Eng.key(e.to)] = {"h": Eng.hx(e.to), "active": false}
 					board.set_puddles(vis_puddles.values())
 					await _wait(0.6)
@@ -809,21 +864,24 @@ func _animate(ev: Array, from: int, to: int) -> void:
 			"sheephit":
 				var sv: UnitView = sheep.get(str(e.id))
 				var sp := board.pos_of(e.get("pos")) if e.get("pos") != null else (sv.position if sv else Vector2.ZERO)
-				fxl.burst(sp + Vector2(0, -20), Color.WHITE, 1.3)
-				fxl.text(sp + Vector2(0, -80), "OWCA!", Color.WHITE, 48)
+				fxl.play("wool", sp + Vector2(0, -20), {"scale": 1.4, "power": 1.4})   # ANIM
+				fxl.ono(sp + Vector2(0, -60), "BEEE!", Color.WHITE, 1.0, 0.7)   # ANIM
+				fxl.text(sp + Vector2(0, -110), "OWCA!", Color.WHITE, 44)
 				Sfx.play("sheep")
 				_log("Owca " + _nm(e.id) + " zginęła")
 				_remove_sheep(str(e.id))
 				await _wait(0.8)
 			"out":
 				if u:
-					fxl.burst(u.position + Vector2(0, -40), HoboTheme.HIT, 1.4)
-					fxl.text(u.head_pos(), "ODPADA", HoboTheme.HIT, 56, 1.3)
+					fxl.play("ko", u.mid_pos(), {"scale": 0.75})   # ANIM
+					fxl.ono(u.mid_pos() + Vector2(0, -u.height_px() * 0.3), "K.O.!", HoboTheme.HIT, 1.3, 0.9)   # ANIM
+					fxl.text(u.head_pos() + Vector2(0, -40), "ODPADA", HoboTheme.HIT, 50, 1.3)
+					fxl.hitstop(0.08)   # ANIM
 					_shake(12)
-					Sfx.play("ko")
+					Sfx.play("sfx_ko")   # ANIM
 					_log(_nm(e.id) + " odpada z gry")
 					_remove_drone(str(e.id))
-					await u.ko()
+					await u.ko(fxl.src)   # ANIM: wywrotka od sprawcy, gwiazdki i ptaszki, zanik
 					await _wait(0.3)
 			"cancel":
 				hud.show_popup("FAZA III ANULOWANA", _nm(e.id) + " został przesunięty przez inną postać", 1.1)
@@ -835,6 +893,8 @@ func _animate(ev: Array, from: int, to: int) -> void:
 					Sfx.play("levelup", 0.7)
 					_log(_nm(e.id) + ": rzut kołem po rundzie! (" + Rules.trigger_why(str(e.get("why", ""))) + ")")
 					await _wait(0.5)
+		if net:   # NET: Mgła – kto jest widoczny po zdarzeniu
+			net.fog_after(self, i)
 		i += 1
 
 func _anim_moves(batch: Array) -> void:
@@ -845,20 +905,19 @@ func _anim_moves(batch: Array) -> void:
 		if u == null:
 			continue
 		names.append(_nm(e.id))
-		fxl.burst(u.position + Vector2(0, 10), Color("c9b58a"), 0.6)
 		var to := board.pos_of(e.to)
 		u.hex = Eng.hx(e.to)
 		if e.get("dodge", false):
-			fxl.burst(u.position + Vector2(0, -40), HoboTheme.MAGIC)
-			u.walk_to(to, 0.3, 0.3)
-			longest = maxf(longest, 0.3)
+			fxl.play("teleport", u.position + Vector2(0, -20), {"scale": 0.7})   # ANIM
+			u.dodge_to(to)   # ANIM: szybki odskok z duchami
+			longest = maxf(longest, 0.45)
 		elif e.get("jump", false):
 			Sfx.play("jump", 0.7)
-			u.jump_to(to, e.get("far", false))
-			longest = maxf(longest, 0.92)
+			u.jump_to(to, e.get("far", false))   # ANIM: przysiad, łuk z cieniem, lądowanie z kurzem
+			longest = maxf(longest, 1.05)
 		else:
-			u.walk_to(to)
-			longest = maxf(longest, 0.55)
+			u.walk_to(to)   # ANIM: kurz spod stóp w UnitView
+			longest = maxf(longest, 0.62)
 	if batch.size() > 0:
 		Sfx.play("step", 0.6)
 		var e0 = batch[0]
@@ -866,7 +925,7 @@ func _anim_moves(batch: Array) -> void:
 		_log(", ".join(names) + what)
 	await _wait(longest + 0.15)
 
-const ATK_SFX := {"Wiatrak": "swing", "Długi": "thrust", "Żyleta": "sniper", "Byku": "punch", "Ciotka": "magic", "Pasterz": "staff", "Truchel": "poison", "Sierżant Przemo": "pistol"}
+const ATK_SFX := {"Wiatrak": "sfx_zamach", "Długi": "thrust", "Żyleta": "sniper", "Byku": "punch", "Ciotka": "magic", "Pasterz": "sfx_zamach", "Truchel": "poison", "Sierżant Przemo": "pistol"}
 
 func _anim_attack(e: Dictionary, u: UnitView) -> void:
 	var cells: Array = e.get("cells", [])
@@ -885,23 +944,25 @@ func _anim_attack(e: Dictionary, u: UnitView) -> void:
 		face_to = board.pos_of(cells[0])   # u Wiatraka pierwsze pole wachlarza = środek
 	_log(_nm(e.id) + (" atakuje (+1 DMG)" if e.get("bd", false) else " atakuje"))
 	Sfx.play(ATK_SFX.get(u.ch, "swing"))
-	await u.attack(face_to)
+	fxl.src = u.position   # ANIM: sprawca (kierunek odrzutu)
+	await u.attack(face_to)   # ANIM: zapowiedź → cios (zwraca w chwili ciosu)
 	var col := Eng.color(u.ch)
-	for c in cells:
-		fxl.flash_cell(c, col, 0.6)
-	if e.get("line", false) and end_h != null:
-		fxl.line(u.position + Vector2(0, -u.height_px() * 0.5), aim + Vector2(0, -34), Color("ffe066"), 11.0, 0.55)
-	await _wait(0.35)
+	for ci in cells.size():
+		fxl.flash_cell(cells[ci], col, 0.6, ci * 0.04)   # ANIM: błysk pól falą od postaci
+	var fly_t := WeaponFx.strike(fxl, u, e, aim, board)   # ANIM: smuga / pchnięcie / tracer / kula magii
+	await _wait(maxf(0.35, fly_t))
 	if e.get("hit", false):
-		fxl.burst(aim + Vector2(0, -34), col, 1.1)
-		await _wait(0.2)
+		WeaponFx.impact(fxl, aim, u.ch, e.get("bd", false))   # ANIM
+		await _wait(0.06)
 	else:
+		fxl.play("chips", aim)   # ANIM: pocisk/cios w bruk
 		fxl.text(aim + Vector2(0, -20), "PUDŁO", HoboTheme.MUTE, 44, 0.9)
 		Sfx.play("miss", 0.6)
 		await _wait(0.6)
 
 func _anim_dmg(batch: Array) -> void:
 	await _wait(0.09)
+	var power := 0.0   # ANIM
 	var parts := []
 	for d in batch:
 		var u: UnitView = units.get(str(d.id))
@@ -909,13 +970,15 @@ func _anim_dmg(batch: Array) -> void:
 		anim_hp[d.id] = int(anim_hp.get(d.id, 5)) - n
 		parts.append("%s −%d" % [_nm(d.id), n])
 		if u:
-			u.hit()
+			u.hit(fxl.src, 0.8 + 0.3 * n)   # ANIM: błysk, odrzut od sprawcy, drżenie
 			u.set_hp(maxi(0, anim_hp[d.id]))
-			fxl.text(u.head_pos() + Vector2(0, -10), "−%d" % n, HoboTheme.HIT, 64)
-			fxl.burst(u.position + Vector2(0, -40), HoboTheme.HIT, 1.0)
+			power = maxf(power, WeaponFx.damage(fxl, u, n, str(d.get("w", ""))))   # ANIM: onomatopeja, liczba, iskry
 		hud.set_portrait_hp(str(d.id), maxi(0, anim_hp[d.id]))
-	Sfx.play("hit")
-	_shake(9)
+	Sfx.play("sfx_cios_ciezki" if power >= 2.0 else "sfx_cios_lekki")   # ANIM
+	if power >= 2.0:
+		Sfx.play("sfx_tlum_ooo", 0.6)   # ANIM
+		fxl.hitstop(minf(0.08, 0.03 + 0.02 * power))   # ANIM: hit-stop przy mocnych trafieniach
+	_shake(minf(14.0, 3.0 + 3.0 * power))   # ANIM: wstrząs dawkowany do siły
 	_log(", ".join(parts) + " (" + str(batch[0].get("w", "")) + ")")
 	await _wait(0.75)
 
@@ -935,11 +998,15 @@ func _anim_drone(e: Dictionary, u: UnitView) -> void:
 	var tgt = e.get("target")
 	if tgt != null and units.has(str(tgt)):
 		var tp: Vector2 = units[str(tgt)].position + Vector2(0, -60)
+		fxl.laser(units[str(tgt)].position, 0.45)   # ANIM: celownik na celu
+		fxl.src = dr.position   # ANIM
 		var tw2 := create_tween()
 		tw2.tween_property(dr, "position", tp, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		await tw2.finished
-		fxl.burst(tp, HoboTheme.HIT, 1.4)
-		Sfx.play("crash")
+		fxl.play("explosion", tp)   # ANIM
+		fxl.ono(tp + Vector2(0, -40), "BUM!", Color("ffb347"), 1.3, 0.8)   # ANIM
+		fxl.hitstop(0.06)   # ANIM
+		Sfx.play("sfx_dron_bum")   # ANIM
 		_shake(8)
 	_remove_drone(str(e.id))
 	await _wait(0.3)
@@ -957,11 +1024,13 @@ func _anim_scharge(e: Dictionary, u: UnitView) -> void:
 	_log(_nm(e.id) + ": szarża owcy!")
 	if u:
 		u.cast(b)
-	Sfx.play("sheep")
+	Sfx.play("sfx_owca_szarza")   # ANIM
 	sv.hex = Eng.hx(e.to)
 	await sv.charge_to(b, maxf(0.42, 0.2 * maxi(1, int(e.get("steps", 1)))))
+	fxl.src = a   # ANIM
 	if e.get("hit", false):
-		fxl.burst(b + Vector2(0, -30), Color.WHITE, 1.2)
+		fxl.play("impact", b + Vector2(0, -30), {"scale": 0.8})   # ANIM
+		fxl.ono(b + Vector2(0, -70), "BEEE!", Color.WHITE, 1.1, 0.7)   # ANIM
 		_shake(8)
 	if e.get("back", false):
 		_log(_nm(e.id) + ": pudło, owca wraca")
@@ -1179,6 +1248,8 @@ func _end_screen() -> void:
 	var txt := m.winner_text()
 	hud.show_banner(txt.to_upper(), HoboTheme.GOLD, 1.2)
 	Sfx.play("win")
+	Sfx.play("sfx_tlum_hura", 0.7)   # ANIM: wygrana
+	board.on_game_end()   # GAG-HOOK: barman z tacą, śpiący klaszcze
 	var win_ch := ""
 	for p in m.alive_players():
 		if units.has(p.id):
@@ -1199,11 +1270,13 @@ func _end_screen() -> void:
 	var note := "1 pkt za 1 obrażenie, +1 za każdego dodatkowego trafionego jednym atakiem, 5 pkt dla " + ("każdego żywego gracza zwycięskiej drużyny." if m.teams else "ostatniego na polu.")
 	_set_overlay(Screens.end_screen(_pick, txt, win_ch, rows, note))
 	game_finished.emit(txt)
+	if net:   # NET: koniec partii online – pokój nie wraca już w „Wróć do gry”
+		net.finished()
 	var v = await _ask("end")
-	if v == "again":
+	if v == "again" and net == null:   # NET: rewanż online = nowy pokój (z menu)
 		rematch = {"fog": fog_mode, "n": n_players, "teams": teams, "human": human.duplicate(), "picks": picks.duplicate()}
 		_reload()
-	elif v == "menu":
+	elif v == "menu" or net:
 		_reload()
 
 func _go_menu() -> void:

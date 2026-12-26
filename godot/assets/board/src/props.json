@@ -1,0 +1,608 @@
+{
+ "lamp": {
+  "anchor": [
+   35,
+   248
+  ],
+  "size": [
+   70,
+   252
+  ],
+  "note": "latarnia uliczna (stoi na chodniku)"
+ },
+ "glow_warm": {
+  "anchor": [
+   128.0,
+   128.0
+  ],
+  "size": [
+   256,
+   256
+  ],
+  "note": "łuna addytywna (blend add)"
+ },
+ "glow_dot": {
+  "anchor": [
+   32.0,
+   32.0
+  ],
+  "size": [
+   64,
+   64
+  ],
+  "note": "łuna addytywna (blend add)"
+ },
+ "glow_red": {
+  "anchor": [
+   32.0,
+   32.0
+  ],
+  "size": [
+   64,
+   64
+  ],
+  "note": "łuna addytywna (blend add)"
+ },
+ "glow_blue": {
+  "anchor": [
+   32.0,
+   32.0
+  ],
+  "size": [
+   64,
+   64
+  ],
+  "note": "łuna addytywna (blend add)"
+ },
+ "grandma": {
+  "anchor": [
+   30,
+   62
+  ],
+  "size": [
+   64,
+   62
+  ],
+  "note": "babcia w oknie (do pasa) – wysuwa się zza parapetu"
+ },
+ "casement_l": {
+  "anchor": [
+   0,
+   0
+  ],
+  "size": [
+   30,
+   58
+  ],
+  "note": "skrzydło okna babci (zawias przy krawędzi)"
+ },
+ "casement_r": {
+  "anchor": [
+   30,
+   0
+  ],
+  "size": [
+   30,
+   58
+  ],
+  "note": "skrzydło okna babci (zawias przy krawędzi)"
+ },
+ "sill": {
+  "anchor": [
+   37,
+   2
+  ],
+  "size": [
+   74,
+   26
+  ],
+  "note": "parapet z doniczką pelargonii (przed babcią)"
+ },
+ "slipper": {
+  "anchor": [
+   17,
+   15
+  ],
+  "size": [
+   34,
+   18
+  ],
+  "note": "kapeć babci"
+ },
+ "barman": {
+  "anchor": [
+   30,
+   74
+  ],
+  "size": [
+   64,
+   74
+  ],
+  "note": "barman w drzwiach pubu z kuflem (KO)"
+ },
+ "barman_tray": {
+  "anchor": [
+   30,
+   86
+  ],
+  "size": [
+   64,
+   86
+  ],
+  "note": "barman w drzwiach pubu z tacą (koniec gry)"
+ },
+ "mug": {
+  "anchor": [
+   9,
+   22
+  ],
+  "size": [
+   22,
+   24
+  ],
+  "note": "kufel na stoliku"
+ },
+ "mug_tipped": {
+  "anchor": [
+   12,
+   14
+  ],
+  "size": [
+   30,
+   16
+  ],
+  "note": "kufel przewrócony"
+ },
+ "foam_spill": {
+  "anchor": [
+   23,
+   8
+  ],
+  "size": [
+   46,
+   14
+  ],
+  "note": "rozlane piwo"
+ },
+ "pigeon_stand": {
+  "anchor": [
+   18,
+   30
+  ],
+  "size": [
+   38,
+   32
+  ],
+  "note": "gołąb stoi"
+ },
+ "pigeon_peck": {
+  "anchor": [
+   18,
+   30
+  ],
+  "size": [
+   38,
+   32
+  ],
+  "note": "gołąb dziobie"
+ },
+ "pigeon_fly_a": {
+  "anchor": [
+   19,
+   22
+  ],
+  "size": [
+   38,
+   32
+  ],
+  "note": "gołąb w locie (2 klatki)"
+ },
+ "pigeon_fly_b": {
+  "anchor": [
+   19,
+   22
+  ],
+  "size": [
+   38,
+   32
+  ],
+  "note": "gołąb w locie (2 klatki)"
+ },
+ "feather": {
+  "anchor": [
+   8,
+   4
+  ],
+  "size": [
+   16,
+   8
+  ],
+  "note": "piórko"
+ },
+ "bin": {
+  "anchor": [
+   33,
+   64
+  ],
+  "size": [
+   66,
+   66
+  ],
+  "note": "śmietnik (korpus)"
+ },
+ "bin_lid": {
+  "anchor": [
+   37,
+   17
+  ],
+  "size": [
+   74,
+   20
+  ],
+  "note": "pokrywa śmietnika (podskakuje)"
+ },
+ "cat_peek": {
+  "anchor": [
+   20,
+   22
+  ],
+  "size": [
+   40,
+   22
+  ],
+  "note": "kot wygląda ze śmietnika"
+ },
+ "cat_jump": {
+  "anchor": [
+   30,
+   58
+  ],
+  "size": [
+   60,
+   58
+  ],
+  "note": "kot wyskakuje z sykiem"
+ },
+ "cat_tail": {
+  "anchor": [
+   8,
+   35
+  ],
+  "size": [
+   14,
+   36
+  ],
+  "note": "ogon kota (macha)"
+ },
+ "cat_nose": {
+  "anchor": [
+   20,
+   34
+  ],
+  "size": [
+   40,
+   34
+  ],
+  "note": "kot zatyka nos łapą (kałuża)"
+ },
+ "bench": {
+  "anchor": [
+   75,
+   62
+  ],
+  "size": [
+   150,
+   64
+  ],
+  "note": "ławka"
+ },
+ "sleeper": {
+  "anchor": [
+   68,
+   46
+  ],
+  "size": [
+   136,
+   50
+  ],
+  "note": "śpiący gość (leży)"
+ },
+ "newspaper": {
+  "anchor": [
+   21,
+   14
+  ],
+  "size": [
+   42,
+   28
+  ],
+  "note": "gazeta na twarzy"
+ },
+ "sleeper_sit": {
+  "anchor": [
+   32,
+   72
+  ],
+  "size": [
+   64,
+   74
+  ],
+  "note": "gość siedzi i klaszcze (koniec gry)"
+ },
+ "cart": {
+  "anchor": [
+   40,
+   64
+  ],
+  "size": [
+   84,
+   66
+  ],
+  "note": "wózek z marketu"
+ },
+ "cone": {
+  "anchor": [
+   17,
+   43
+  ],
+  "size": [
+   34,
+   46
+  ],
+  "note": "pachołek drogowy"
+ },
+ "umbrella": {
+  "anchor": [
+   70,
+   56
+  ],
+  "size": [
+   140,
+   56
+  ],
+  "note": "parasol ogródka (faluje)"
+ },
+ "garden_table": {
+  "anchor": [
+   55,
+   68
+  ],
+  "size": [
+   110,
+   72
+  ],
+  "note": "stolik ogródka z krzesłami (kufle osobno)"
+ },
+ "bottle_g": {
+  "anchor": [
+   15,
+   6
+  ],
+  "size": [
+   30,
+   12
+  ],
+  "note": "butelka (leży, turla się)"
+ },
+ "bottle_b": {
+  "anchor": [
+   15,
+   6
+  ],
+  "size": [
+   30,
+   12
+  ],
+  "note": "butelka (leży, turla się)"
+ },
+ "manhole": {
+  "anchor": [
+   34,
+   16
+  ],
+  "size": [
+   68,
+   32
+  ],
+  "note": "pokrywa studzienki (podskakuje)"
+ },
+ "puff": {
+  "anchor": [
+   28,
+   40
+  ],
+  "size": [
+   56,
+   46
+  ],
+  "note": "kłąb pary / dymu"
+ },
+ "tape": {
+  "anchor": [
+   0,
+   8
+  ],
+  "size": [
+   64,
+   16
+  ],
+  "note": "taśma straży miejskiej – osobny plik, tekstura powtarzana (Line2D)",
+  "file": "tape.png"
+ },
+ "beacon": {
+  "anchor": [
+   14,
+   28
+  ],
+  "size": [
+   28,
+   30
+  ],
+  "note": "kogut (klosz – kolor światła z modulacji)"
+ },
+ "beacon_red": {
+  "anchor": [
+   14,
+   28
+  ],
+  "size": [
+   28,
+   30
+  ],
+  "note": "kogut czerwony (zapalony)"
+ },
+ "beacon_blue": {
+  "anchor": [
+   14,
+   28
+  ],
+  "size": [
+   28,
+   30
+  ],
+  "note": "kogut niebieski (zapalony)"
+ },
+ "guard": {
+  "anchor": [
+   44,
+   98
+  ],
+  "size": [
+   92,
+   100
+  ],
+  "note": "strażnik miejski na hulajnodze"
+ },
+ "ticket": {
+  "anchor": [
+   48,
+   44
+  ],
+  "size": [
+   96,
+   46
+  ],
+  "note": "mandat (napis MANDAT −1 w Godot)"
+ },
+ "shoes": {
+  "anchor": [
+   23,
+   0
+  ],
+  "size": [
+   46,
+   44
+  ],
+  "note": "buty na kablu (kołyszą się)"
+ },
+ "shoe": {
+  "anchor": [
+   14,
+   14
+  ],
+  "size": [
+   28,
+   18
+  ],
+  "note": "but na bruku (spadł z kabla)"
+ },
+ "fan_a": {
+  "anchor": [
+   15,
+   40
+  ],
+  "size": [
+   30,
+   40
+  ],
+  "note": "kibic w oknie (sylwetka z szalikiem)"
+ },
+ "fan_b": {
+  "anchor": [
+   15,
+   40
+  ],
+  "size": [
+   30,
+   40
+  ],
+  "note": "kibic w oknie (sylwetka z szalikiem)"
+ },
+ "dog": {
+  "anchor": [
+   26,
+   32
+  ],
+  "size": [
+   54,
+   34
+  ],
+  "note": "jamnik (szczeka na owcę)"
+ },
+ "bubble": {
+  "anchor": [
+   26,
+   80
+  ],
+  "size": [
+   176,
+   84
+  ],
+  "note": "dymek (napis w Godot)"
+ },
+ "moth": {
+  "anchor": [
+   6,
+   5
+  ],
+  "size": [
+   12,
+   10
+  ],
+  "note": "ćma przy latarni"
+ },
+ "zzz": {
+  "anchor": [
+   11,
+   21
+  ],
+  "size": [
+   22,
+   24
+  ],
+  "note": "litera „z” śpiącego (unosi się)"
+ },
+ "bulb_on": {
+  "anchor": [
+   7,
+   7
+  ],
+  "size": [
+   14,
+   14
+  ],
+  "note": "żarówka szyldu kebabu"
+ },
+ "bulb_off": {
+  "anchor": [
+   7,
+   7
+  ],
+  "size": [
+   14,
+   14
+  ],
+  "note": "żarówka szyldu kebabu"
+ },
+ "moon": {
+  "anchor": [
+   32,
+   32
+  ],
+  "size": [
+   64,
+   64
+  ],
+  "note": "księżyc"
+ }
+}
