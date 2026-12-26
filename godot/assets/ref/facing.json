@@ -1,0 +1,999 @@
+{
+ "_opis": {
+  "kierunki_ekranu": {
+   "0": "prawo-dół (30° w układzie ekranu, y w dół)",
+   "1": "dół (90° w układzie ekranu, y w dół)",
+   "2": "lewo-dół (150° w układzie ekranu, y w dół)",
+   "3": "lewo-góra (210° w układzie ekranu, y w dół)",
+   "4": "góra (270° w układzie ekranu, y w dół)",
+   "5": "prawo-góra (330° w układzie ekranu, y w dół)"
+  },
+  "heks_osiowy_na_ekran": "Dla planszy flat-top (x=1.5*q, y=sqrt3*(r+q/2)) i kolejności Hexes.DIRS [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]]: kierunek_ekranu = (6 - dir_index) % 6",
+  "heks_dir_index_na_ekran": [
+   0,
+   5,
+   4,
+   3,
+   2,
+   1
+  ],
+  "sprite": "indeks 0..7 pliku spr2d_<postać>_<i>.webp",
+  "odbicie": "1 = obrazek jak w pliku (twarz w prawo), -1 = lustro w poziomie (twarz w lewo)",
+  "kotwica_x": "zalecany punkt obrotu/postawienia na heksie (0..1 szerokości): średnia ze środka stóp i środka masy sylwetki; JS używał tylko stopy (często tylnej)",
+  "przyblizone": "kierunek/stan, dla którego brak idealnego obrazka – do dorysowania w nowej oprawie"
+ },
+ "tabela": {
+  "stoi": {
+   "0": [
+    0,
+    1
+   ],
+   "1": [
+    6,
+    1
+   ],
+   "2": [
+    0,
+    -1
+   ],
+   "3": [
+    1,
+    -1
+   ],
+   "4": [
+    7,
+    1
+   ],
+   "5": [
+    1,
+    1
+   ]
+  },
+  "atak": {
+   "0": [
+    2,
+    1
+   ],
+   "1": [
+    3,
+    1
+   ],
+   "2": [
+    2,
+    -1
+   ],
+   "3": [
+    4,
+    -1
+   ],
+   "4": [
+    5,
+    1
+   ],
+   "5": [
+    4,
+    1
+   ]
+  }
+ },
+ "tabela_js_stara": {
+  "stoi": {
+   "0": [
+    0,
+    1
+   ],
+   "1": [
+    6,
+    0
+   ],
+   "2": [
+    0,
+    -1
+   ],
+   "3": [
+    1,
+    -1
+   ],
+   "4": [
+    7,
+    0
+   ],
+   "5": [
+    1,
+    1
+   ]
+  },
+  "atak": {
+   "0": [
+    2,
+    1
+   ],
+   "1": [
+    3,
+    0
+   ],
+   "2": [
+    2,
+    -1
+   ],
+   "3": [
+    4,
+    -1
+   ],
+   "4": [
+    5,
+    0
+   ],
+   "5": [
+    4,
+    1
+   ]
+  },
+  "uwaga": "odbicie 0 = \"zostaw poprzednie\" – źródło losowego kierunku przy celu na wprost w górę/dół"
+ },
+ "Wiatrak": {
+  "0": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-dół",
+   "stopy": 0.44,
+   "masa": 0.465,
+   "kotwica_x": 0.453,
+   "dol_y": 1.0,
+   "kotwica_js": 0.441
+  },
+  "1": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-góra",
+   "stopy": 0.478,
+   "masa": 0.47,
+   "kotwica_x": 0.474,
+   "dol_y": 1.0,
+   "kotwica_js": 0.442
+  },
+  "2": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-dół",
+   "stopy": 0.485,
+   "masa": 0.438,
+   "kotwica_x": 0.462,
+   "dol_y": 1.0,
+   "kotwica_js": 0.484
+  },
+  "3": {
+   "widok": "przód",
+   "patrzy": "środek",
+   "akcja": "atak",
+   "ekran": "dół",
+   "stopy": 0.523,
+   "masa": 0.48,
+   "kotwica_x": 0.502,
+   "dol_y": 0.997,
+   "kotwica_js": 0.49
+  },
+  "4": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-góra",
+   "stopy": 0.326,
+   "masa": 0.452,
+   "kotwica_x": 0.389,
+   "dol_y": 1.0,
+   "kotwica_js": 0.072
+  },
+  "5": {
+   "widok": "tył",
+   "patrzy": "środek",
+   "akcja": "atak",
+   "ekran": "góra",
+   "stopy": 0.537,
+   "masa": 0.485,
+   "kotwica_x": 0.511,
+   "dol_y": 1.0,
+   "kotwica_js": 0.537
+  },
+  "6": {
+   "widok": "przód",
+   "patrzy": "środek",
+   "akcja": "stoi",
+   "ekran": "dół",
+   "stopy": 0.536,
+   "masa": 0.506,
+   "kotwica_x": 0.521,
+   "dol_y": 1.0,
+   "kotwica_js": 0.537
+  },
+  "7": {
+   "widok": "tył",
+   "patrzy": "środek",
+   "akcja": "stoi",
+   "ekran": "góra",
+   "stopy": 0.5,
+   "masa": 0.508,
+   "kotwica_x": 0.504,
+   "dol_y": 1.0,
+   "kotwica_js": 0.5
+  },
+  "przyblizone": []
+ },
+ "Długi": {
+  "0": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-dół",
+   "stopy": 0.462,
+   "masa": 0.482,
+   "kotwica_x": 0.472,
+   "dol_y": 1.0,
+   "kotwica_js": 0.521
+  },
+  "1": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-góra",
+   "stopy": 0.478,
+   "masa": 0.467,
+   "kotwica_x": 0.472,
+   "dol_y": 1.0,
+   "kotwica_js": 0.479
+  },
+  "2": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-dół",
+   "stopy": 0.417,
+   "masa": 0.416,
+   "kotwica_x": 0.417,
+   "dol_y": 0.997,
+   "kotwica_js": 0.298
+  },
+  "3": {
+   "widok": "przód",
+   "patrzy": "środek",
+   "akcja": "atak",
+   "ekran": "dół",
+   "stopy": 0.445,
+   "masa": 0.505,
+   "kotwica_x": 0.475,
+   "dol_y": 1.0,
+   "kotwica_js": 0.479
+  },
+  "4": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-góra",
+   "stopy": 0.296,
+   "masa": 0.387,
+   "kotwica_x": 0.341,
+   "dol_y": 1.0,
+   "kotwica_js": 0.083
+  },
+  "5": {
+   "widok": "tył",
+   "patrzy": "środek",
+   "akcja": "atak",
+   "ekran": "góra",
+   "stopy": 0.498,
+   "masa": 0.51,
+   "kotwica_x": 0.504,
+   "dol_y": 1.0,
+   "kotwica_js": 0.498
+  },
+  "6": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-dół (prawie kopia nr 0)",
+   "stopy": 0.47,
+   "masa": 0.477,
+   "kotwica_x": 0.473,
+   "dol_y": 1.0,
+   "kotwica_js": 0.541
+  },
+  "7": {
+   "widok": "tył",
+   "patrzy": "środek",
+   "akcja": "stoi",
+   "ekran": "góra",
+   "stopy": 0.487,
+   "masa": 0.476,
+   "kotwica_x": 0.482,
+   "dol_y": 0.997,
+   "kotwica_js": 0.489
+  },
+  "przyblizone": [
+   {
+    "stan": "stoi",
+    "kierunek": 1,
+    "powod": "nr 6 to przód 3/4 w prawo, a nie przód – postać celująca w dół wygląda jak prawo-dół"
+   }
+  ]
+ },
+ "Żyleta": {
+  "0": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-dół",
+   "stopy": 0.399,
+   "masa": 0.385,
+   "kotwica_x": 0.392,
+   "dol_y": 1.0,
+   "kotwica_js": 0.4
+  },
+  "1": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-góra",
+   "stopy": 0.454,
+   "masa": 0.449,
+   "kotwica_x": 0.452,
+   "dol_y": 1.0,
+   "kotwica_js": 0.455
+  },
+  "2": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-dół",
+   "stopy": 0.34,
+   "masa": 0.342,
+   "kotwica_x": 0.341,
+   "dol_y": 0.997,
+   "kotwica_js": 0.341
+  },
+  "3": {
+   "widok": "przód",
+   "patrzy": "środek",
+   "akcja": "atak",
+   "ekran": "dół",
+   "stopy": 0.519,
+   "masa": 0.476,
+   "kotwica_x": 0.497,
+   "dol_y": 1.0,
+   "kotwica_js": 0.52
+  },
+  "4": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-góra",
+   "stopy": 0.338,
+   "masa": 0.354,
+   "kotwica_x": 0.346,
+   "dol_y": 1.0,
+   "kotwica_js": 0.339
+  },
+  "5": {
+   "widok": "tył",
+   "patrzy": "środek",
+   "akcja": "atak",
+   "ekran": "góra",
+   "stopy": 0.56,
+   "masa": 0.508,
+   "kotwica_x": 0.534,
+   "dol_y": 0.998,
+   "kotwica_js": 0.559
+  },
+  "6": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-dół (lekko, broń w prawo-dół)",
+   "stopy": 0.43,
+   "masa": 0.419,
+   "kotwica_x": 0.424,
+   "dol_y": 1.0,
+   "kotwica_js": 0.429
+  },
+  "7": {
+   "widok": "tył",
+   "patrzy": "środek",
+   "akcja": "stoi",
+   "ekran": "góra",
+   "stopy": 0.568,
+   "masa": 0.572,
+   "kotwica_x": 0.57,
+   "dol_y": 1.0,
+   "kotwica_js": 0.57
+  },
+  "przyblizone": [
+   {
+    "stan": "stoi",
+    "kierunek": 1,
+    "powod": "nr 6 to przód 3/4 w prawo, a nie przód – postać celująca w dół wygląda jak prawo-dół"
+   }
+  ]
+ },
+ "Byku": {
+  "0": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-dół",
+   "stopy": 0.497,
+   "masa": 0.472,
+   "kotwica_x": 0.484,
+   "dol_y": 0.998,
+   "kotwica_js": 0.499
+  },
+  "1": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-góra",
+   "stopy": 0.485,
+   "masa": 0.477,
+   "kotwica_x": 0.481,
+   "dol_y": 1.0,
+   "kotwica_js": 0.49
+  },
+  "2": {
+   "widok": "bok / przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo (szarża, lekko w dół)",
+   "stopy": 0.279,
+   "masa": 0.491,
+   "kotwica_x": 0.385,
+   "dol_y": 0.997,
+   "kotwica_js": 0.305
+  },
+  "3": {
+   "widok": "przód",
+   "patrzy": "środek",
+   "akcja": "atak",
+   "ekran": "dół (szarża na widza)",
+   "stopy": 0.424,
+   "masa": 0.461,
+   "kotwica_x": 0.443,
+   "dol_y": 0.997,
+   "kotwica_js": 0.416
+  },
+  "4": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-góra (bieg, kurz za lewą nogą)",
+   "stopy": 0.249,
+   "masa": 0.492,
+   "kotwica_x": 0.37,
+   "dol_y": 0.997,
+   "kotwica_js": 0.229
+  },
+  "5": {
+   "widok": "tył",
+   "patrzy": "środek",
+   "akcja": "atak",
+   "ekran": "góra (bieg od widza)",
+   "stopy": 0.492,
+   "masa": 0.516,
+   "kotwica_x": 0.504,
+   "dol_y": 1.0,
+   "kotwica_js": 0.508
+  },
+  "6": {
+   "widok": "przód",
+   "patrzy": "środek",
+   "akcja": "stoi",
+   "ekran": "dół",
+   "stopy": 0.507,
+   "masa": 0.488,
+   "kotwica_x": 0.497,
+   "dol_y": 1.0,
+   "kotwica_js": 0.506
+  },
+  "7": {
+   "widok": "tył",
+   "patrzy": "środek",
+   "akcja": "stoi",
+   "ekran": "góra",
+   "stopy": 0.509,
+   "masa": 0.499,
+   "kotwica_x": 0.504,
+   "dol_y": 1.0,
+   "kotwica_js": 0.509
+  },
+  "przyblizone": []
+ },
+ "Ciotka": {
+  "0": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-dół",
+   "stopy": 0.578,
+   "masa": 0.524,
+   "kotwica_x": 0.551,
+   "dol_y": 1.0,
+   "kotwica_js": 0.578
+  },
+  "1": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-góra",
+   "stopy": 0.554,
+   "masa": 0.513,
+   "kotwica_x": 0.534,
+   "dol_y": 1.0,
+   "kotwica_js": 0.556
+  },
+  "2": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-dół",
+   "stopy": 0.445,
+   "masa": 0.476,
+   "kotwica_x": 0.461,
+   "dol_y": 1.0,
+   "kotwica_js": 0.446
+  },
+  "3": {
+   "widok": "przód",
+   "patrzy": "środek",
+   "akcja": "atak",
+   "ekran": "dół",
+   "stopy": 0.521,
+   "masa": 0.493,
+   "kotwica_x": 0.507,
+   "dol_y": 0.997,
+   "kotwica_js": 0.52
+  },
+  "4": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-góra",
+   "stopy": 0.415,
+   "masa": 0.454,
+   "kotwica_x": 0.434,
+   "dol_y": 1.0,
+   "kotwica_js": 0.415
+  },
+  "5": {
+   "widok": "tył",
+   "patrzy": "środek",
+   "akcja": "atak",
+   "ekran": "góra",
+   "stopy": 0.502,
+   "masa": 0.502,
+   "kotwica_x": 0.502,
+   "dol_y": 1.0,
+   "kotwica_js": 0.504
+  },
+  "6": {
+   "widok": "przód",
+   "patrzy": "środek",
+   "akcja": "stoi",
+   "ekran": "dół",
+   "stopy": 0.571,
+   "masa": 0.514,
+   "kotwica_x": 0.543,
+   "dol_y": 0.998,
+   "kotwica_js": 0.571
+  },
+  "7": {
+   "widok": "tył",
+   "patrzy": "środek",
+   "akcja": "stoi",
+   "ekran": "góra",
+   "stopy": 0.476,
+   "masa": 0.504,
+   "kotwica_x": 0.49,
+   "dol_y": 1.0,
+   "kotwica_js": 0.475
+  },
+  "przyblizone": []
+ },
+ "Pasterz": {
+  "0": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-dół",
+   "stopy": 0.442,
+   "masa": 0.451,
+   "kotwica_x": 0.446,
+   "dol_y": 1.0,
+   "kotwica_js": 0.438
+  },
+  "1": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-góra",
+   "stopy": 0.491,
+   "masa": 0.475,
+   "kotwica_x": 0.483,
+   "dol_y": 1.0,
+   "kotwica_js": 0.487
+  },
+  "2": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-dół",
+   "stopy": 0.338,
+   "masa": 0.407,
+   "kotwica_x": 0.372,
+   "dol_y": 0.997,
+   "kotwica_js": 0.338
+  },
+  "3": {
+   "widok": "przód",
+   "patrzy": "środek",
+   "akcja": "atak",
+   "ekran": "dół",
+   "stopy": 0.537,
+   "masa": 0.47,
+   "kotwica_x": 0.503,
+   "dol_y": 0.997,
+   "kotwica_js": 0.538
+  },
+  "4": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-góra",
+   "stopy": 0.381,
+   "masa": 0.401,
+   "kotwica_x": 0.391,
+   "dol_y": 1.0,
+   "kotwica_js": 0.355
+  },
+  "5": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-góra (kij w prawo-górę, nie na wprost)",
+   "stopy": 0.431,
+   "masa": 0.46,
+   "kotwica_x": 0.445,
+   "dol_y": 1.0,
+   "kotwica_js": 0.238
+  },
+  "6": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-dół (prawie kopia nr 0)",
+   "stopy": 0.498,
+   "masa": 0.473,
+   "kotwica_x": 0.486,
+   "dol_y": 0.998,
+   "kotwica_js": 0.497
+  },
+  "7": {
+   "widok": "tył",
+   "patrzy": "środek",
+   "akcja": "stoi",
+   "ekran": "góra",
+   "stopy": 0.443,
+   "masa": 0.467,
+   "kotwica_x": 0.455,
+   "dol_y": 1.0,
+   "kotwica_js": 0.441
+  },
+  "przyblizone": [
+   {
+    "stan": "stoi",
+    "kierunek": 1,
+    "powod": "nr 6 to przód 3/4 w prawo, a nie przód – postać celująca w dół wygląda jak prawo-dół"
+   },
+   {
+    "stan": "atak",
+    "kierunek": 4,
+    "powod": "nr 5 to atak w prawo-górę, a nie na wprost w górę"
+   }
+  ]
+ },
+ "Truchel": {
+  "0": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-dół",
+   "stopy": 0.502,
+   "masa": 0.462,
+   "kotwica_x": 0.482,
+   "dol_y": 1.0,
+   "kotwica_js": 0.502
+  },
+  "1": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-góra",
+   "stopy": 0.506,
+   "masa": 0.486,
+   "kotwica_x": 0.496,
+   "dol_y": 1.0,
+   "kotwica_js": 0.505
+  },
+  "2": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-dół",
+   "stopy": 0.322,
+   "masa": 0.383,
+   "kotwica_x": 0.352,
+   "dol_y": 0.997,
+   "kotwica_js": 0.322
+  },
+  "3": {
+   "widok": "przód",
+   "patrzy": "środek",
+   "akcja": "atak",
+   "ekran": "dół",
+   "stopy": 0.496,
+   "masa": 0.501,
+   "kotwica_x": 0.499,
+   "dol_y": 1.0,
+   "kotwica_js": 0.498
+  },
+  "4": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-góra",
+   "stopy": 0.314,
+   "masa": 0.381,
+   "kotwica_x": 0.348,
+   "dol_y": 0.997,
+   "kotwica_js": 0.314
+  },
+  "5": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-góra (rzut w prawo-górę)",
+   "stopy": 0.371,
+   "masa": 0.4,
+   "kotwica_x": 0.385,
+   "dol_y": 1.0,
+   "kotwica_js": 0.267
+  },
+  "6": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-dół (prawie kopia nr 0)",
+   "stopy": 0.521,
+   "masa": 0.481,
+   "kotwica_x": 0.501,
+   "dol_y": 0.998,
+   "kotwica_js": 0.523
+  },
+  "7": {
+   "widok": "tył",
+   "patrzy": "środek",
+   "akcja": "stoi",
+   "ekran": "góra",
+   "stopy": 0.468,
+   "masa": 0.469,
+   "kotwica_x": 0.468,
+   "dol_y": 1.0,
+   "kotwica_js": 0.467
+  },
+  "przyblizone": [
+   {
+    "stan": "stoi",
+    "kierunek": 1,
+    "powod": "nr 6 to przód 3/4 w prawo, a nie przód – postać celująca w dół wygląda jak prawo-dół"
+   },
+   {
+    "stan": "atak",
+    "kierunek": 4,
+    "powod": "nr 5 to atak w prawo-górę, a nie na wprost w górę"
+   }
+  ]
+ },
+ "Sierżant Przemo": {
+  "0": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-dół (lekko; trzyma pilot drona)",
+   "stopy": 0.484,
+   "masa": 0.467,
+   "kotwica_x": 0.476,
+   "dol_y": 1.0,
+   "kotwica_js": 0.486
+  },
+  "1": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-góra",
+   "stopy": 0.491,
+   "masa": 0.486,
+   "kotwica_x": 0.488,
+   "dol_y": 1.0,
+   "kotwica_js": 0.49
+  },
+  "2": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-dół",
+   "stopy": 0.442,
+   "masa": 0.477,
+   "kotwica_x": 0.46,
+   "dol_y": 1.0,
+   "kotwica_js": 0.441
+  },
+  "3": {
+   "widok": "przód",
+   "patrzy": "środek",
+   "akcja": "atak",
+   "ekran": "dół",
+   "stopy": 0.498,
+   "masa": 0.501,
+   "kotwica_x": 0.499,
+   "dol_y": 1.0,
+   "kotwica_js": 0.498
+  },
+  "4": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-góra",
+   "stopy": 0.394,
+   "masa": 0.418,
+   "kotwica_x": 0.406,
+   "dol_y": 1.0,
+   "kotwica_js": 0.394
+  },
+  "5": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-góra (strzał w prawo-górę)",
+   "stopy": 0.486,
+   "masa": 0.537,
+   "kotwica_x": 0.512,
+   "dol_y": 1.0,
+   "kotwica_js": 0.486
+  },
+  "6": {
+   "widok": "przód",
+   "patrzy": "środek",
+   "akcja": "stoi",
+   "ekran": "dół",
+   "stopy": 0.495,
+   "masa": 0.486,
+   "kotwica_x": 0.491,
+   "dol_y": 1.0,
+   "kotwica_js": 0.496
+  },
+  "7": {
+   "widok": "tył",
+   "patrzy": "środek",
+   "akcja": "stoi",
+   "ekran": "góra",
+   "stopy": 0.492,
+   "masa": 0.511,
+   "kotwica_x": 0.501,
+   "dol_y": 1.0,
+   "kotwica_js": 0.491
+  },
+  "przyblizone": [
+   {
+    "stan": "atak",
+    "kierunek": 4,
+    "powod": "nr 5 to atak w prawo-górę, a nie na wprost w górę"
+   }
+  ]
+ },
+ "Owca": {
+  "0": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-dół",
+   "stopy": 0.438,
+   "masa": 0.501,
+   "kotwica_x": 0.47,
+   "dol_y": 1.0,
+   "kotwica_js": 0.449
+  },
+  "1": {
+   "widok": "bok / tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "stoi",
+   "ekran": "prawo-góra",
+   "stopy": 0.392,
+   "masa": 0.508,
+   "kotwica_x": 0.45,
+   "dol_y": 1.0,
+   "kotwica_js": 0.389
+  },
+  "2": {
+   "widok": "przód 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-dół",
+   "stopy": 0.683,
+   "masa": 0.519,
+   "kotwica_x": 0.601,
+   "dol_y": 0.997,
+   "kotwica_js": 0.689
+  },
+  "3": {
+   "widok": "przód",
+   "patrzy": "środek",
+   "akcja": "atak",
+   "ekran": "dół",
+   "stopy": 0.482,
+   "masa": 0.502,
+   "kotwica_x": 0.492,
+   "dol_y": 0.997,
+   "kotwica_js": 0.481
+  },
+  "4": {
+   "widok": "bok",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-góra (skok)",
+   "stopy": 0.153,
+   "masa": 0.508,
+   "kotwica_x": 0.33,
+   "dol_y": 1.0,
+   "kotwica_js": 0.198
+  },
+  "5": {
+   "widok": "tył 3/4",
+   "patrzy": "prawo",
+   "akcja": "atak",
+   "ekran": "prawo-góra (szarża od widza, skos)",
+   "stopy": 0.262,
+   "masa": 0.495,
+   "kotwica_x": 0.378,
+   "dol_y": 0.998,
+   "kotwica_js": 0.245
+  },
+  "6": {
+   "widok": "przód",
+   "patrzy": "środek",
+   "akcja": "stoi",
+   "ekran": "dół",
+   "stopy": 0.445,
+   "masa": 0.486,
+   "kotwica_x": 0.466,
+   "dol_y": 0.998,
+   "kotwica_js": 0.446
+  },
+  "7": {
+   "widok": "tył",
+   "patrzy": "środek",
+   "akcja": "stoi",
+   "ekran": "góra",
+   "stopy": 0.429,
+   "masa": 0.464,
+   "kotwica_x": 0.447,
+   "dol_y": 1.0,
+   "kotwica_js": 0.419
+  },
+  "przyblizone": [
+   {
+    "stan": "atak",
+    "kierunek": 4,
+    "powod": "nr 5 to atak w prawo-górę, a nie na wprost w górę"
+   }
+  ]
+ }
+}
