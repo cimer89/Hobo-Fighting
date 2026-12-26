@@ -1,0 +1,596 @@
+{
+ "sfx_cios_lekki": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_cios_lekki_1.ogg",
+    "dlugosc_s": 0.49,
+    "zrodlo_pobrane": "cartoon_punch_impact_#1-1798294739565.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_cios_lekki_2.ogg",
+    "dlugosc_s": 0.57,
+    "zrodlo_pobrane": "cartoon_punch_impact_#2-1798294739566.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "cartoon punch impact, short, punchy, comedic slap with a small thud",
+  "czas_zadany": "0,5 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 60%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_cios_ciezki": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_cios_ciezki_1.ogg",
+    "dlugosc_s": 0.74,
+    "zrodlo_pobrane": "heavy_cartoon_body_s_#1-1798295092990.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_cios_ciezki_2.ogg",
+    "dlugosc_s": 0.72,
+    "zrodlo_pobrane": "heavy_cartoon_body_s_#2-1798295092990.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "heavy cartoon body slam, deep thump with wooden crack, comedic",
+  "czas_zadany": "0,8 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 60%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_zamach": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_zamach_1.ogg",
+    "dlugosc_s": 0.43,
+    "zrodlo_pobrane": "fast_whoosh_of_a_swi_#1-1798295172623.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_zamach_2.ogg",
+    "dlugosc_s": 0.28,
+    "zrodlo_pobrane": "fast_whoosh_of_a_swi_#2-1798295172624.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "fast whoosh of a swinging axe, cartoon",
+  "czas_zadany": "0,4 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 60%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_szarza": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_szarza_1.ogg",
+    "dlugosc_s": 1.37,
+    "zrodlo_pobrane": "angry_bull_charging__#1-1798295215849.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_szarza_2.ogg",
+    "dlugosc_s": 1.33,
+    "zrodlo_pobrane": "angry_bull_charging__#2-1798295215850.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "angry bull charging on cobblestones, hooves galloping, snorting, cartoon",
+  "czas_zadany": "1,5 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 60%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_zderzenie": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_zderzenie_1.ogg",
+    "dlugosc_s": 0.59,
+    "zrodlo_pobrane": "cartoon_crash_into_a_#1-1798295247311.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_zderzenie_2.ogg",
+    "dlugosc_s": 0.79,
+    "zrodlo_pobrane": "cartoon_crash_into_a_#2-1798295247312.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "cartoon crash into a wall, cymbal crash and wobbling metal bins",
+  "czas_zadany": "0,8 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 60%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_owca_szarza": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_owca_szarza_1.ogg",
+    "dlugosc_s": 0.96,
+    "zrodlo_pobrane": "sheep_running_fast_o_#1-1798295278150.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_owca_szarza_2.ogg",
+    "dlugosc_s": 0.94,
+    "zrodlo_pobrane": "sheep_running_fast_o_#2-1798295278151.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "sheep running fast on cobblestones with a jingling cow bell, then angry bleat",
+  "czas_zadany": "1,2 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 60%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_kaluza": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_kaluza_1.ogg",
+    "dlugosc_s": 1.0,
+    "zrodlo_pobrane": "glass_vial_shatterin_#1-1798295307058.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_kaluza_2.ogg",
+    "dlugosc_s": 0.82,
+    "zrodlo_pobrane": "glass_vial_shatterin_#2-1798295307059.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "glass vial shattering followed by bubbling toxic goo, cartoon",
+  "czas_zadany": "1,0 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 60%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_dron_bum": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_dron_bum_1.ogg",
+    "dlugosc_s": 1.09,
+    "zrodlo_pobrane": "small_toy_drone_divi_#1-1798295333028.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_dron_bum_2.ogg",
+    "dlugosc_s": 1.06,
+    "zrodlo_pobrane": "small_toy_drone_divi_#2-1798295333029.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "small toy drone diving with a buzzing whine then a comedic cardboard explosion",
+  "czas_zadany": "1,2 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 60%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_tarcza": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_tarcza_1.ogg",
+    "dlugosc_s": 0.56,
+    "zrodlo_pobrane": "metal_pan_blocking_a_#1-1798295367068.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_tarcza_2.ogg",
+    "dlugosc_s": 0.56,
+    "zrodlo_pobrane": "metal_pan_blocking_a_#2-1798295367069.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "metal pan blocking a hit, bright clang, cartoon",
+  "czas_zadany": "0,6 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 60%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_ko": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_ko_1.ogg",
+    "dlugosc_s": 1.39,
+    "zrodlo_pobrane": "cartoon_knockout,_ch_#1-1798295401661.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_ko_2.ogg",
+    "dlugosc_s": 1.3,
+    "zrodlo_pobrane": "cartoon_knockout,_ch_#2-1798295401662.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "cartoon knockout, character falls, birds tweeting and spinning stars chime",
+  "czas_zadany": "1,5 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 60%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_golebie": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_golebie_1.ogg",
+    "dlugosc_s": 1.86,
+    "zrodlo_pobrane": "flock_of_pigeons_sud_#1-1798295454700.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_golebie_2.ogg",
+    "dlugosc_s": 1.79,
+    "zrodlo_pobrane": "flock_of_pigeons_sud_#2-1798295454700.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "flock of pigeons suddenly taking off, wings flapping loudly, cooing",
+  "czas_zadany": "2,0 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_okno": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_okno_1.ogg",
+    "dlugosc_s": 0.7,
+    "zrodlo_pobrane": "old_wooden_window_sl_#1-1798295472423.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_okno_2.ogg",
+    "dlugosc_s": 0.74,
+    "zrodlo_pobrane": "old_wooden_window_sl_#2-1798295472424.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "old wooden window slammed open with rattling glass",
+  "czas_zadany": "0,8 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_kot": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_kot_1.ogg",
+    "dlugosc_s": 0.81,
+    "zrodlo_pobrane": "angry_alley_cat_hiss_#1-1798295512614.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_kot_2.ogg",
+    "dlugosc_s": 0.88,
+    "zrodlo_pobrane": "angry_alley_cat_hiss_#2-1798295512615.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "angry alley cat hiss and short yowl, trash can lid rattling",
+  "czas_zadany": "1,0 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_butelki": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_butelki_1.ogg",
+    "dlugosc_s": 1.8,
+    "zrodlo_pobrane": "several_empty_glass__#1-1798295531436.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_butelki_2.ogg",
+    "dlugosc_s": 1.52,
+    "zrodlo_pobrane": "several_empty_glass__#2-1798295531437.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "several empty glass bottles rolling on cobblestones and clinking",
+  "czas_zadany": "2,0 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_kapec": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_kapec_1.ogg",
+    "dlugosc_s": 0.41,
+    "zrodlo_pobrane": "slipper_thrown_and_h_#1-1798295577590.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_kapec_2.ogg",
+    "dlugosc_s": 0.43,
+    "zrodlo_pobrane": "slipper_thrown_and_h_#2-1798295577590.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "slipper thrown and hitting cobblestones with a soft slap",
+  "czas_zadany": "0,6 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_wozek": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_wozek_1.ogg",
+    "dlugosc_s": 1.11,
+    "zrodlo_pobrane": "shopping_cart_rollin_#1-1798295595165.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_wozek_2.ogg",
+    "dlugosc_s": 1.22,
+    "zrodlo_pobrane": "shopping_cart_rollin_#2-1798295595166.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "shopping cart rolling slowly on cobblestones, squeaky wheel",
+  "czas_zadany": "1,5 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_pacholek": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_pacholek_1.ogg",
+    "dlugosc_s": 0.7,
+    "zrodlo_pobrane": "plastic_traffic_cone_#1-1798295614620.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_pacholek_2.ogg",
+    "dlugosc_s": 0.73,
+    "zrodlo_pobrane": "plastic_traffic_cone_#2-1798295614621.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "plastic traffic cone falling and rolling, hollow bonk",
+  "czas_zadany": "0,8 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_chrapanie": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_chrapanie_1.ogg",
+    "dlugosc_s": 3.0,
+    "zrodlo_pobrane": "man_snoring_loudly_o_#1-1798295653100.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_chrapanie_2.ogg",
+    "dlugosc_s": 3.0,
+    "zrodlo_pobrane": "man_snoring_loudly_o_#2-1798295653101.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "man snoring loudly on a park bench, comedic, loopable",
+  "czas_zadany": "3,0 s, pętla",
+  "petla": true,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_gwizdek": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_gwizdek_1.ogg",
+    "dlugosc_s": 0.61,
+    "zrodlo_pobrane": "city_guard_whistle,__#1-1798295697345.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_gwizdek_2.ogg",
+    "dlugosc_s": 0.67,
+    "zrodlo_pobrane": "city_guard_whistle,__#2-1798295697346.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "city guard whistle, two short blasts",
+  "czas_zadany": "0,8 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_kogut": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_kogut_1.ogg",
+    "dlugosc_s": 2.0,
+    "zrodlo_pobrane": "small_police_siren_l_#1-1798295715336.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_kogut_2.ogg",
+    "dlugosc_s": 2.0,
+    "zrodlo_pobrane": "small_police_siren_l_#2-1798295715337.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "small police siren light buzzing with soft electronic blips, loopable",
+  "czas_zadany": "2,0 s, pętla",
+  "petla": true,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_neon": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_neon_1.ogg",
+    "dlugosc_s": 0.91,
+    "zrodlo_pobrane": "neon_sign_buzzing_an_#1-1798295762570.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_neon_2.ogg",
+    "dlugosc_s": 0.97,
+    "zrodlo_pobrane": "neon_sign_buzzing_an_#2-1798295762571.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "neon sign buzzing and flickering with electrical zaps",
+  "czas_zadany": "1,0 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_para": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_para_1.ogg",
+    "dlugosc_s": 1.0,
+    "zrodlo_pobrane": "steam_bursting_from__#1-1798295778569.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_para_2.ogg",
+    "dlugosc_s": 0.88,
+    "zrodlo_pobrane": "steam_bursting_from__#2-1798295778570.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "steam bursting from a manhole cover, metal lid clunk",
+  "czas_zadany": "1,0 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_kolo_klik": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_kolo_klik_1.ogg",
+    "dlugosc_s": 0.49,
+    "zrodlo_pobrane": "single_wooden_ratche_#1-1798295794672.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_kolo_klik_2.ogg",
+    "dlugosc_s": 0.46,
+    "zrodlo_pobrane": "single_wooden_ratche_#2-1798295794672.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "single wooden ratchet click of a spinning prize wheel",
+  "czas_zadany": "0,1 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_kolo_koniec": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_kolo_koniec_1.ogg",
+    "dlugosc_s": 0.85,
+    "zrodlo_pobrane": "prize_wheel_slowing__#1-1798295842577.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_kolo_koniec_2.ogg",
+    "dlugosc_s": 1.0,
+    "zrodlo_pobrane": "prize_wheel_slowing__#2-1798295842578.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "prize wheel slowing down and stopping, then a happy ding",
+  "czas_zadany": "1,0 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_tlum_hura": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_tlum_hura_1.ogg",
+    "dlugosc_s": 2.36,
+    "zrodlo_pobrane": "small_crowd_in_a_pub_#1-1798295863970.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_tlum_hura_2.ogg",
+    "dlugosc_s": 2.4,
+    "zrodlo_pobrane": "small_crowd_in_a_pub_#2-1798295863971.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "small crowd in a pub cheering and clapping, glasses clinking",
+  "czas_zadany": "2,5 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "sfx_tlum_ooo": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/sfx_tlum_ooo_1.ogg",
+    "dlugosc_s": 1.36,
+    "zrodlo_pobrane": "small_pub_crowd_goin_#1-1798295881677.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/sfx_tlum_ooo_2.ogg",
+    "dlugosc_s": 1.35,
+    "zrodlo_pobrane": "small_pub_crowd_goin_#2-1798295881677.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "small pub crowd going \"ooooh\" in sympathy after a hard hit",
+  "czas_zadany": "1,5 s",
+  "petla": false,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ },
+ "amb_starowka": {
+  "pliki": [
+   {
+    "plik": "res://assets/audio/sfx/amb_starowka_1.ogg",
+    "dlugosc_s": 20.0,
+    "zrodlo_pobrane": "evening_old_town_squ_#1-1798295928857.mp3",
+    "wariant_elevenlabs": "#1"
+   },
+   {
+    "plik": "res://assets/audio/sfx/amb_starowka_2.ogg",
+    "dlugosc_s": 20.0,
+    "zrodlo_pobrane": "evening_old_town_squ_#2-1798295928857.mp3",
+    "wariant_elevenlabs": "#2"
+   }
+  ],
+  "prompt": "evening old town square ambience, distant muffled pub chatter and laughter, faint jukebox music through walls, pigeons cooing, occasional footsteps on cobblestones, distant tram bell, loopable",
+  "czas_zadany": "20 s, pętla",
+  "petla": true,
+  "zrodlo": "ElevenLabs Sound Effects (model v3, wpływ promptu 40%)",
+  "data": "2026-12-26",
+  "licencja": "wg planu ElevenLabs Piotra – użycie komercyjne wg warunków planu"
+ }
+}
