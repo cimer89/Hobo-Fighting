@@ -1,0 +1,602 @@
+{
+ "opis": "Grafiki UI Hobo Fighting wygenerowane w ElevenLabs (Seedream 5.5, 2K) 2026-12-26; referencja obrazu: arkusz sprite’ów spr2d_*_0 postaci gry.",
+ "pliki": [
+  {
+   "plik": "godot/assets/ui/gen/tla/menu_keyart.webp",
+   "rozmiar_px": [
+    1080,
+    2160
+   ],
+   "bajty": 202670,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Vertical 9_16 m_2026-12-26T14_52_36.png",
+   "wariant_zrodlowy": "keyart_2",
+   "prompt": "Vertical 9:16 mobile game title screen key art, cartoon illustration in the exact style of the characters in @image 1 (thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients, chibi proportions). Warm evening on a cobblestone sidewalk of a Polish old town square, cozy pub with pink neon sign \"POD KUFLEM\", street lamps, violet-blue sky; group of all 8 street brawler characters from @image 1 in a cocky comedic lineup; top 25% calm sky for logo, bottom 30% calm cobblestones for buttons. No other text.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "ekran": "01 Menu – tło",
+   "uwagi": "Oryginał 1536x2720 wydłużony do 1:2 (rozciągnięty dolny bruk), dół przyciemniony pod przyciski. Pas postaci y≈0,46–0,61 wysokości (≈660–880 px przy 1440)."
+  },
+  {
+   "plik": "godot/assets/ui/gen/tla/menu_keyart_alt.webp",
+   "rozmiar_px": [
+    1080,
+    2160
+   ],
+   "bajty": 236708,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Vertical 9_16 m_2026-12-26T14_52_34.png",
+   "wariant_zrodlowy": "keyart_1",
+   "prompt": "Vertical 9:16 mobile game title screen key art, cartoon illustration in the exact style of the characters in @image 1 (thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients, chibi proportions). Warm evening on a cobblestone sidewalk of a Polish old town square, cozy pub with pink neon sign \"POD KUFLEM\", street lamps, violet-blue sky; group of all 8 street brawler characters from @image 1 in a cocky comedic lineup; top 25% calm sky for logo, bottom 30% calm cobblestones for buttons. No other text.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "ekran": "01 Menu – wariant"
+  },
+  {
+   "plik": "godot/assets/ui/gen/tla/bg_pub_tablica.webp",
+   "rozmiar_px": [
+    1080,
+    2160
+   ],
+   "bajty": 120554,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Vertical 9_16 m_2026-12-26T14_53_00.png",
+   "wariant_zrodlowy": "pub_2",
+   "prompt": "Vertical 9:16 mobile game menu background matching the art style of @image 1 (style only): interior of a cozy shabby Polish old-town pub \"Pod Kuflem\", dark wood paneling, big empty chalkboard with doodled hexagons and arrows, bar counter with beer taps and mugs, warm lamp light, small pink neon accent; calm low-contrast center. No text, no people.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "ekran": "02 Ustawienia gry / 03 Wybór postaci / Ustawienia"
+  },
+  {
+   "plik": "godot/assets/ui/gen/tla/bg_pub_tablica_szyld.webp",
+   "rozmiar_px": [
+    1080,
+    2160
+   ],
+   "bajty": 137190,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Vertical 9_16 m_2026-12-26T14_52_57.png",
+   "wariant_zrodlowy": "pub_1",
+   "prompt": "Vertical 9:16 mobile game menu background matching the art style of @image 1 (style only): interior of a cozy shabby Polish old-town pub \"Pod Kuflem\", dark wood paneling, big empty chalkboard with doodled hexagons and arrows, bar counter with beer taps and mugs, warm lamp light, small pink neon accent; calm low-contrast center. No text, no people.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "ekran": "wariant z napisem „Pod Kuflem” nad tablicą"
+  },
+  {
+   "plik": "godot/assets/ui/gen/tla/bg_przekaz_telefon.webp",
+   "rozmiar_px": [
+    1080,
+    2160
+   ],
+   "bajty": 110976,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Vertical 9_16 m_2026-12-26T14_53_28 (1).png",
+   "wariant_zrodlowy": "handover_1",
+   "prompt": "Vertical 9:16 'pass the phone' screen background matching @image 1 style: top-down worn wooden pub table at night with beer mugs, coasters, peanuts; a cartoon hand in a fingerless glove sneakily slides a smartphone to another hand; dark warm colors, vignette, calm center. No text.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "ekran": "08 Przekaż telefon"
+  },
+  {
+   "plik": "godot/assets/ui/gen/tla/bg_przekaz_telefon_alt.webp",
+   "rozmiar_px": [
+    1080,
+    2160
+   ],
+   "bajty": 113396,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Vertical 9_16 m_2026-12-26T14_53_32.png",
+   "wariant_zrodlowy": "handover_4",
+   "prompt": "Vertical 9:16 'pass the phone' screen background matching @image 1 style: top-down worn wooden pub table at night with beer mugs, coasters, peanuts; a cartoon hand in a fingerless glove sneakily slides a smartphone to another hand; dark warm colors, vignette, calm center. No text.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "ekran": "08 Przekaż telefon – wariant z ciemnym kołem na środku (pod przycisk-pierścień)"
+  },
+  {
+   "plik": "godot/assets/ui/gen/tla/bg_zwyciestwo.webp",
+   "rozmiar_px": [
+    1080,
+    2160
+   ],
+   "bajty": 246480,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Vertical 9_16 m_2026-12-26T14_53_47.png",
+   "wariant_zrodlowy": "victory_3",
+   "prompt": "Vertical 9:16 victory screen background matching @image 1 style (no characters): celebration in front of pub \"Pod Kuflem\" on old town cobblestones, many hands raising foaming beer mugs, confetti and streamers, golden sunburst (#F2B632) behind an empty spotlight circle for the winner. No text.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "ekran": "07 Podsumowanie – zwycięstwo (zwycięzca na świetlnym kole ≈ y 0,62)"
+  },
+  {
+   "plik": "godot/assets/ui/gen/tla/bg_zwyciestwo_alt.webp",
+   "rozmiar_px": [
+    1080,
+    2160
+   ],
+   "bajty": 259664,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Vertical 9_16 m_2026-12-26T14_53_44.png",
+   "wariant_zrodlowy": "victory_1",
+   "prompt": "Vertical 9:16 victory screen background matching @image 1 style (no characters): celebration in front of pub \"Pod Kuflem\" on old town cobblestones, many hands raising foaming beer mugs, confetti and streamers, golden sunburst (#F2B632) behind an empty spotlight circle for the winner. No text.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "ekran": "07 – wariant"
+  },
+  {
+   "plik": "godot/assets/ui/gen/tla/bg_porazka_remis.webp",
+   "rozmiar_px": [
+    1080,
+    2160
+   ],
+   "bajty": 178160,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Vertical 9_16 m_2026-12-26T14_54_16.png",
+   "wariant_zrodlowy": "defeat_4",
+   "prompt": "Vertical 9:16 defeat/draw screen background matching @image 1 style (no characters): cobblestone sidewalk at night after a brawl, knocked-over beer mug with puddle, lost boot, crumpled hat, feathers and sheep wool, dizzy stars and a small rain cloud, lonely lamp with cold blue-violet light, empty calm center. No text.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "ekran": "07 Podsumowanie – remis / porażka bota"
+  },
+  {
+   "plik": "godot/assets/ui/gen/tla/bg_porazka_remis_alt.webp",
+   "rozmiar_px": [
+    1080,
+    2160
+   ],
+   "bajty": 188646,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Vertical 9_16 m_2026-12-26T14_54_13.png",
+   "wariant_zrodlowy": "defeat_1",
+   "prompt": "Vertical 9:16 defeat/draw screen background matching @image 1 style (no characters): cobblestone sidewalk at night after a brawl, knocked-over beer mug with puddle, lost boot, crumpled hat, feathers and sheep wool, dizzy stars and a small rain cloud, lonely lamp with cold blue-violet light, empty calm center. No text.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "ekran": "07 – wariant"
+  },
+  {
+   "plik": "godot/assets/ui/gen/tla/bg_ladowanie.webp",
+   "rozmiar_px": [
+    1080,
+    2160
+   ],
+   "bajty": 200320,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Vertical 9_16 m_2026-12-26T14_54_25.png",
+   "wariant_zrodlowy": "loading_1",
+   "prompt": "Vertical 9:16 loading screen illustration in the exact style of @image 1: the bull-man with horns and orange scarf charging through a flock of startled pigeons, the shepherd's white sheep running alongside, dust and speed lines, evening old town street, bottom 20% plain dark cobblestones for a loading bar. No text.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "ekran": "Ekran ładowania (splash)"
+  },
+  {
+   "plik": "godot/assets/ui/gen/tla/bg_ladowanie_alt.webp",
+   "rozmiar_px": [
+    1080,
+    2160
+   ],
+   "bajty": 184544,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Vertical 9_16 m_2026-12-26T14_54_29.png",
+   "wariant_zrodlowy": "loading_3",
+   "prompt": "Vertical 9:16 loading screen illustration in the exact style of @image 1: the bull-man with horns and orange scarf charging through a flock of startled pigeons, the shepherd's white sheep running alongside, dust and speed lines, evening old town street, bottom 20% plain dark cobblestones for a loading bar. No text.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "ekran": "Ładowanie – wariant"
+  },
+  {
+   "plik": "godot/assets/ui/gen/elementy/logo_hobo_fighting.png",
+   "rozmiar_px": [
+    1024,
+    536
+   ],
+   "bajty": 98033,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Game logo on a _2026-12-26T14_55_16.png",
+   "wariant_zrodlowy": "logo_2",
+   "prompt": "Game logo on a fully transparent background: \"HOBO FIGHTING\" in two lines, bold chunky comic-book lettering (Bangers-like), golden yellow (#F2B632) with cream highlight and orange shadow, very thick dark brown outline (#2B1B10), hard offset shadow, cracked beer mug foam splash, impact stars, torn poster tape strip, thin pink neon accent (#FF4F9A). Flat colors, two hard shadow tones.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "ekran": "01 Menu – logo (y 150–400)"
+  },
+  {
+   "plik": "godot/assets/ui/gen/elementy/logo_hobo_fighting_plakat.png",
+   "rozmiar_px": [
+    1024,
+    526
+   ],
+   "bajty": 133020,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Game logo on a _2026-12-26T14_55_18.png",
+   "wariant_zrodlowy": "logo_3",
+   "prompt": "Game logo on a fully transparent background: \"HOBO FIGHTING\" in two lines, bold chunky comic-book lettering (Bangers-like), golden yellow (#F2B632) with cream highlight and orange shadow, very thick dark brown outline (#2B1B10), hard offset shadow, cracked beer mug foam splash, impact stars, torn poster tape strip, thin pink neon accent (#FF4F9A). Flat colors, two hard shadow tones.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "ekran": "logo – wariant na plakacie"
+  },
+  {
+   "plik": "godot/assets/ui/gen/elementy/panel_szyld_drewno.png",
+   "rozmiar_px": [
+    1024,
+    443
+   ],
+   "bajty": 498181,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Mobile game UI _2026-12-26T14_56_27.png",
+   "wariant_zrodlowy": "uikit_1",
+   "prompt": "Mobile game UI kit sheet on transparent background, front view, no text: large empty dark stained wooden plank panel (#3A2516) like an old pub sign with thick frame, metal corner brackets and nails, plain center for 9-slice; wide golden yellow (#F2B632) rounded button, matching brown (#5A4632) button, round golden button. thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "nine_slice": {
+    "left": 84,
+    "top": 84,
+    "right": 84,
+    "bottom": 84
+   },
+   "uwagi": "StyleBoxTexture, axis_stretch tile_fit lub stretch"
+  },
+  {
+   "plik": "godot/assets/ui/gen/elementy/panel_szyld_drewno_alt.png",
+   "rozmiar_px": [
+    1024,
+    443
+   ],
+   "bajty": 553371,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Mobile game UI _2026-12-26T14_56_30 (1).png",
+   "wariant_zrodlowy": "uikit_2",
+   "prompt": "Mobile game UI kit sheet on transparent background, front view, no text: large empty dark stained wooden plank panel (#3A2516) like an old pub sign with thick frame, metal corner brackets and nails, plain center for 9-slice; wide golden yellow (#F2B632) rounded button, matching brown (#5A4632) button, round golden button. thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "nine_slice": {
+    "left": 84,
+    "top": 80,
+    "right": 84,
+    "bottom": 80
+   }
+  },
+  {
+   "plik": "godot/assets/ui/gen/elementy/przycisk_zloty.png",
+   "rozmiar_px": [
+    640,
+    143
+   ],
+   "bajty": 94621,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Mobile game UI _2026-12-26T14_56_30.png",
+   "wariant_zrodlowy": "uikit_3",
+   "prompt": "Mobile game UI kit sheet on transparent background, front view, no text: large empty dark stained wooden plank panel (#3A2516) like an old pub sign with thick frame, metal corner brackets and nails, plain center for 9-slice; wide golden yellow (#F2B632) rounded button, matching brown (#5A4632) button, round golden button. thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "nine_slice": {
+    "left": 56,
+    "top": 40,
+    "right": 56,
+    "bottom": 44
+   },
+   "uwagi": "akcja główna (GRAJ, ZATWIERDŹ)"
+  },
+  {
+   "plik": "godot/assets/ui/gen/elementy/przycisk_brazowy.png",
+   "rozmiar_px": [
+    640,
+    139
+   ],
+   "bajty": 83017,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Mobile game UI _2026-12-26T14_56_30.png",
+   "wariant_zrodlowy": "uikit_3",
+   "prompt": "Mobile game UI kit sheet on transparent background, front view, no text: large empty dark stained wooden plank panel (#3A2516) like an old pub sign with thick frame, metal corner brackets and nails, plain center for 9-slice; wide golden yellow (#F2B632) rounded button, matching brown (#5A4632) button, round golden button. thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "nine_slice": {
+    "left": 56,
+    "top": 40,
+    "right": 56,
+    "bottom": 44
+   },
+   "uwagi": "akcja drugorzędna"
+  },
+  {
+   "plik": "godot/assets/ui/gen/elementy/przycisk_okragly_zloty.png",
+   "rozmiar_px": [
+    256,
+    251
+   ],
+   "bajty": 71726,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Mobile game UI _2026-12-26T14_56_30.png",
+   "wariant_zrodlowy": "uikit_3",
+   "prompt": "Mobile game UI kit sheet on transparent background, front view, no text: large empty dark stained wooden plank panel (#3A2516) like an old pub sign with thick frame, metal corner brackets and nails, plain center for 9-slice; wide golden yellow (#F2B632) rounded button, matching brown (#5A4632) button, round golden button. thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uwagi": "np. PRZYTRZYMAJ (przekaż telefon), ≡"
+  },
+  {
+   "plik": "godot/assets/ui/gen/elementy/przycisk_okragly_zloty_ozdobny.png",
+   "rozmiar_px": [
+    256,
+    234
+   ],
+   "bajty": 95210,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Mobile game UI _2026-12-26T14_56_27.png",
+   "wariant_zrodlowy": "uikit_1",
+   "prompt": "Mobile game UI kit sheet on transparent background, front view, no text: large empty dark stained wooden plank panel (#3A2516) like an old pub sign with thick frame, metal corner brackets and nails, plain center for 9-slice; wide golden yellow (#F2B632) rounded button, matching brown (#5A4632) button, round golden button. thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients.",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu)."
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_ruch.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 63398,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_04.png",
+   "wariant_zrodlowy": "sheet_2",
+   "prompt": "Sprite sheet of 9 mobile game action icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients: boot/footprint (move), fist in fingerless glove (attack), jumping boot with arc arrow (jump), charging bull head (charge), green magic smoke puff (teleport), toxic potion vial with skull spilling puddle (poison puddle), cardboard quadcopter drone, white sheep head with bell (summon sheep), running sheep with dust (sheep charge).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "akcja Ruch"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_atak.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 47328,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_12.png",
+   "wariant_zrodlowy": "sheet_3",
+   "prompt": "Sprite sheet of 9 mobile game action icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients: boot/footprint (move), fist in fingerless glove (attack), jumping boot with arc arrow (jump), charging bull head (charge), green magic smoke puff (teleport), toxic potion vial with skull spilling puddle (poison puddle), cardboard quadcopter drone, white sheep head with bell (summon sheep), running sheep with dust (sheep charge).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "akcja Atak"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_skok.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 68191,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_04.png",
+   "wariant_zrodlowy": "sheet_2",
+   "prompt": "Sprite sheet of 9 mobile game action icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients: boot/footprint (move), fist in fingerless glove (attack), jumping boot with arc arrow (jump), charging bull head (charge), green magic smoke puff (teleport), toxic potion vial with skull spilling puddle (poison puddle), cardboard quadcopter drone, white sheep head with bell (summon sheep), running sheep with dust (sheep charge).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Skok (Byku)"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_szarza.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 70301,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_04.png",
+   "wariant_zrodlowy": "sheet_2",
+   "prompt": "Sprite sheet of 9 mobile game action icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients: boot/footprint (move), fist in fingerless glove (attack), jumping boot with arc arrow (jump), charging bull head (charge), green magic smoke puff (teleport), toxic potion vial with skull spilling puddle (poison puddle), cardboard quadcopter drone, white sheep head with bell (summon sheep), running sheep with dust (sheep charge).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Szarża (Byku)"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_teleport.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 71228,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_04.png",
+   "wariant_zrodlowy": "sheet_2",
+   "prompt": "Sprite sheet of 9 mobile game action icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients: boot/footprint (move), fist in fingerless glove (attack), jumping boot with arc arrow (jump), charging bull head (charge), green magic smoke puff (teleport), toxic potion vial with skull spilling puddle (poison puddle), cardboard quadcopter drone, white sheep head with bell (summon sheep), running sheep with dust (sheep charge).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Teleport (Truchel)"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_kaluza.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 76509,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_12.png",
+   "wariant_zrodlowy": "sheet_3",
+   "prompt": "Sprite sheet of 9 mobile game action icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients: boot/footprint (move), fist in fingerless glove (attack), jumping boot with arc arrow (jump), charging bull head (charge), green magic smoke puff (teleport), toxic potion vial with skull spilling puddle (poison puddle), cardboard quadcopter drone, white sheep head with bell (summon sheep), running sheep with dust (sheep charge).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Kałuża/fiolka (Truchel)"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_dron.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 57393,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_04.png",
+   "wariant_zrodlowy": "sheet_2",
+   "prompt": "Sprite sheet of 9 mobile game action icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients: boot/footprint (move), fist in fingerless glove (attack), jumping boot with arc arrow (jump), charging bull head (charge), green magic smoke puff (teleport), toxic potion vial with skull spilling puddle (poison puddle), cardboard quadcopter drone, white sheep head with bell (summon sheep), running sheep with dust (sheep charge).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Dron (Przemo)"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_owca_przywolaj.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 69145,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_04.png",
+   "wariant_zrodlowy": "sheet_2",
+   "prompt": "Sprite sheet of 9 mobile game action icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients: boot/footprint (move), fist in fingerless glove (attack), jumping boot with arc arrow (jump), charging bull head (charge), green magic smoke puff (teleport), toxic potion vial with skull spilling puddle (poison puddle), cardboard quadcopter drone, white sheep head with bell (summon sheep), running sheep with dust (sheep charge).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Przywołaj owcę (Pasterz)"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_owca_szarza.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 60099,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_04.png",
+   "wariant_zrodlowy": "sheet_2",
+   "prompt": "Sprite sheet of 9 mobile game action icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients: boot/footprint (move), fist in fingerless glove (attack), jumping boot with arc arrow (jump), charging bull head (charge), green magic smoke puff (teleport), toxic potion vial with skull spilling puddle (poison puddle), cardboard quadcopter drone, white sheep head with bell (summon sheep), running sheep with dust (sheep charge).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Szarża owcy"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_owca_ruch.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 69743,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_15.png",
+   "wariant_zrodlowy": "sheet_5",
+   "prompt": "Sprite sheet of 9 mobile game UI icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients, warm palette: curved back arrow (undo), green check (confirm), sheep hoof print (sheep move), fist with impact stars (classic mode), eye peeking through grey-violet fog (fog mode), loudspeaker (sound), three wooden planks (menu), hand holding smartphone (pass the phone), foaming beer mug (victory).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Ruch owcy"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_cofnij.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 41860,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_14.png",
+   "wariant_zrodlowy": "sheet_4",
+   "prompt": "Sprite sheet of 9 mobile game UI icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients, warm palette: curved back arrow (undo), green check (confirm), sheep hoof print (sheep move), fist with impact stars (classic mode), eye peeking through grey-violet fog (fog mode), loudspeaker (sound), three wooden planks (menu), hand holding smartphone (pass the phone), foaming beer mug (victory).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Cofnij"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_zatwierdz.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 41308,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_15.png",
+   "wariant_zrodlowy": "sheet_5",
+   "prompt": "Sprite sheet of 9 mobile game UI icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients, warm palette: curved back arrow (undo), green check (confirm), sheep hoof print (sheep move), fist with impact stars (classic mode), eye peeking through grey-violet fog (fog mode), loudspeaker (sound), three wooden planks (menu), hand holding smartphone (pass the phone), foaming beer mug (victory).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Zatwierdź"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_tryb_klasyczny.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 59431,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_15.png",
+   "wariant_zrodlowy": "sheet_5",
+   "prompt": "Sprite sheet of 9 mobile game UI icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients, warm palette: curved back arrow (undo), green check (confirm), sheep hoof print (sheep move), fist with impact stars (classic mode), eye peeking through grey-violet fog (fog mode), loudspeaker (sound), three wooden planks (menu), hand holding smartphone (pass the phone), foaming beer mug (victory).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Tryb Klasyczny"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_tryb_mgla.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 71989,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_14.png",
+   "wariant_zrodlowy": "sheet_4",
+   "prompt": "Sprite sheet of 9 mobile game UI icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients, warm palette: curved back arrow (undo), green check (confirm), sheep hoof print (sheep move), fist with impact stars (classic mode), eye peeking through grey-violet fog (fog mode), loudspeaker (sound), three wooden planks (menu), hand holding smartphone (pass the phone), foaming beer mug (victory).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Tryb Mgła"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_dzwiek.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 58552,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_15.png",
+   "wariant_zrodlowy": "sheet_5",
+   "prompt": "Sprite sheet of 9 mobile game UI icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients, warm palette: curved back arrow (undo), green check (confirm), sheep hoof print (sheep move), fist with impact stars (classic mode), eye peeking through grey-violet fog (fog mode), loudspeaker (sound), three wooden planks (menu), hand holding smartphone (pass the phone), foaming beer mug (victory).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Dźwięk"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_menu.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 71080,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_14.png",
+   "wariant_zrodlowy": "sheet_4",
+   "prompt": "Sprite sheet of 9 mobile game UI icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients, warm palette: curved back arrow (undo), green check (confirm), sheep hoof print (sheep move), fist with impact stars (classic mode), eye peeking through grey-violet fog (fog mode), loudspeaker (sound), three wooden planks (menu), hand holding smartphone (pass the phone), foaming beer mug (victory).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Menu ≡"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_przekaz_telefon.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 62981,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_14.png",
+   "wariant_zrodlowy": "sheet_4",
+   "prompt": "Sprite sheet of 9 mobile game UI icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients, warm palette: curved back arrow (undo), green check (confirm), sheep hoof print (sheep move), fist with impact stars (classic mode), eye peeking through grey-violet fog (fog mode), loudspeaker (sound), three wooden planks (menu), hand holding smartphone (pass the phone), foaming beer mug (victory).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Przekaż telefon"
+  },
+  {
+   "plik": "godot/assets/ui/gen/ikony/ik_zwyciestwo_kufel.png",
+   "rozmiar_px": [
+    256,
+    256
+   ],
+   "bajty": 72574,
+   "model": "Seedream 5.5 (ElevenLabs Obraz i wideo)",
+   "zrodlo": "ElevenLabs, konto Piotra; plik źródłowy w C:\\Users\\pasti\\Downloads\\ElevenLabs_image_seedream-5-5_Sprite sheet of_2026-12-26T14_56_14.png",
+   "wariant_zrodlowy": "sheet_4",
+   "prompt": "Sprite sheet of 9 mobile game UI icons, 3x3 grid, transparent background, no text, thick dark brown ink outlines (#2B1B10), flat colors with two hard-edged shadow tones, no gradients, warm palette: curved back arrow (undo), green check (confirm), sheep hoof print (sheep move), fist with impact stars (classic mode), eye peeking through grey-violet fog (fog mode), loudspeaker (sound), three wooden planks (menu), hand holding smartphone (pass the phone), foaming beer mug (victory).",
+   "data": "2026-12-26",
+   "licencja": "Wygenerowane w ElevenLabs w ramach płatnego planu Piotra – użycie komercyjne wg warunków planu ElevenLabs (Terms of Service / Prohibited Use Policy); bez praw osób trzecich – postacie z własnych assetów gry (referencja obrazu).",
+   "uzycie": "Zwycięstwo / ranking"
+  },
+  {
+   "plik": "godot/assets/ui/gen/przeglad.png",
+   "opis": "arkusz podglądu"
+  }
+ ]
+}

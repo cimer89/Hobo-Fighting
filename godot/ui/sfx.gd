@@ -4,9 +4,21 @@ extends Node
 ## Nazwy efektów = pliki w res://assets/audio/<nazwa>.mp3 (jak w wersji przeglądarkowej, bez przedrostka sfxdata_).
 ## Nowe efekty ElevenLabs: res://assets/audio/sfx/<nazwa>_<1|2>.ogg (sfx_*, amb_*) – przy każdym
 ## odtworzeniu losowany jest jeden wariant (mniej powtarzalności). Opis: assets/audio/sfx/manifest.json.
+## Głosy ElevenLabs: Sfx.voice("babcia_cisze") – losuje res://assets/audio/voice/<nazwa>_<n>.ogg (manifest.json obok).
+## Muzyka: Sfx.music("menu"|"walka"|"wygrana"|"przegrana") – res://assets/audio/music/<nazwa>.ogg, płynne
+## przejście (crossfade ~0,8 s); stare nazwy "music_menu"/"music_battle" kierowane na nowe pliki, gdy istnieją.
 
 const DIR := "res://assets/audio/"
 const SFX_DIR := "res://assets/audio/sfx/"
+const VOICE_DIR := "res://assets/audio/voice/"
+const MUSIC_DIR := "res://assets/audio/music/"
+## utwory zapętlone (pozostałe, np. wygrana/przegrana, grają raz)
+const MUSIC_LOOPED := ["menu", "walka"]
+const MUSIC_ALIAS := {"music_menu": "menu", "music_battle": "walka"}
+const MUSIC_DB := -14.0
+const VOICE_DB := -1.0
+const XFADE := 0.8
+const VOICE_PLAYERS := 3
 const MAX_VARIANTS := 4
 ## efekty zapętlone (grać przez Sfx.loop_start / Sfx.loop_stop albo Sfx.ambient)
 const LOOPED := ["sfx_chrapanie", "sfx_kogut", "amb_starowka"]
@@ -21,6 +33,12 @@ var muted := false
 var music_on := true
 var _players: Array[AudioStreamPlayer] = []
 var _music: AudioStreamPlayer
+var _music_b: AudioStreamPlayer  # drugi odtwarzacz do crossfade
+var _music_tw: Tween
+var _voice_players: Array[AudioStreamPlayer] = []
+var _voice_next := 0
+var _voice_variants := {}
+var _voice_last := {}  # nazwa -> indeks ostatnio granego wariantu (bez powtórzeń pod rząd)
 var _ambient: AudioStreamPlayer
 var _ambient_name := ""
 var _loops := {}  # klucz -> AudioStreamPlayer
@@ -37,8 +55,16 @@ func _ready() -> void:
 		add_child(p)
 		_players.append(p)
 	_music = AudioStreamPlayer.new()
-	_music.volume_db = -14.0
+	_music.volume_db = MUSIC_DB
 	add_child(_music)
+	_music_b = AudioStreamPlayer.new()
+	_music_b.volume_db = MUSIC_DB
+	add_child(_music_b)
+	for i in VOICE_PLAYERS:
+		var vp := AudioStreamPlayer.new()
+		vp.volume_db = VOICE_DB
+		add_child(vp)
+		_voice_players.append(vp)
 	_ambient = AudioStreamPlayer.new()
 	_ambient.volume_db = -10.0
 	add_child(_ambient)
@@ -132,26 +158,102 @@ static func ambient(n: String) -> void:
 	I._ambient.stream = s
 	I._ambient.play()
 
-static func music(n: String) -> void:
+## strumień muzyki: najpierw assets/audio/music/<nazwa>.ogg (także przez alias starych nazw), potem stare mp3
+func _music_stream(n: String) -> AudioStream:
+	var key: String = MUSIC_ALIAS.get(n, n)
+	var path := MUSIC_DIR + key + ".ogg"
+	if ResourceLoader.exists(path):
+		if _cache.has(path):
+			return _cache[path]
+		var s: AudioStream = load(path)
+		if s is AudioStreamOggVorbis:
+			s.loop = key in MUSIC_LOOPED
+		_cache[path] = s
+		return s
+	return _stream(n)
+
+## muzyka z płynnym przejściem; pusty napis = wycisz muzykę
+static func music(n: String, fade := XFADE) -> void:
 	if I == null:
 		return
 	I._music_name = n
-	if I.muted or not I.music_on:
-		I._music.stop()
+	if n == "" or I.muted or not I.music_on:
+		I._fade_out_music(0.0 if (I.muted or not I.music_on) else fade)
 		return
-	var s := I._stream(n)
-	if s == null or (I._music.stream == s and I._music.playing):
+	var s := I._music_stream(n)
+	if s == null:
 		return
+	if I._music.stream == s and I._music.playing:
+		return
+	# zamiana ról: dotychczasowy odtwarzacz wycisza się, nowy wchodzi
+	var old := I._music
+	I._music = I._music_b
+	I._music_b = old
+	if I._music_tw != null and I._music_tw.is_valid():
+		I._music_tw.kill()
 	I._music.stream = s
+	if fade <= 0.0 or not old.playing:
+		old.stop()
+		I._music.volume_db = MUSIC_DB
+		I._music.play()
+		return
+	I._music.volume_db = -60.0
 	I._music.play()
+	I._music_tw = I.create_tween().set_parallel(true)
+	I._music_tw.tween_property(I._music, "volume_db", MUSIC_DB, fade).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	I._music_tw.tween_property(old, "volume_db", -60.0, fade).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	I._music_tw.chain().tween_callback(old.stop)
+
+func _fade_out_music(fade: float) -> void:
+	if _music_tw != null and _music_tw.is_valid():
+		_music_tw.kill()
+	_music_b.stop()
+	if fade <= 0.0 or not _music.playing:
+		_music.stop()
+		return
+	_music_tw = create_tween()
+	_music_tw.tween_property(_music, "volume_db", -60.0, fade)
+	_music_tw.tween_callback(_music.stop)
+
+## warianty głosu <nazwa>_1.ogg, <nazwa>_2.ogg … z assets/audio/voice/
+func _voice_list(n: String) -> Array:
+	if _voice_variants.has(n):
+		return _voice_variants[n]
+	var arr: Array = []
+	for i in range(1, 9):
+		var path := VOICE_DIR + n + "_" + str(i) + ".ogg"
+		if ResourceLoader.exists(path):
+			arr.append(load(path))
+	_voice_variants[n] = arr
+	return arr
+
+## kwestia głosowa (np. "babcia_cisze", "okrzyk_byku"): losowy wariant, bez powtórzenia tego samego dwa razy pod rząd
+static func voice(n: String, vol := 1.0) -> void:
+	if I == null or I.muted:
+		return
+	var vs := I._voice_list(n)
+	if vs.is_empty():
+		return
+	var idx := randi() % vs.size()
+	if vs.size() > 1 and idx == I._voice_last.get(n, -1):
+		idx = (idx + 1) % vs.size()
+	I._voice_last[n] = idx
+	var p := I._voice_players[I._voice_next]
+	I._voice_next = (I._voice_next + 1) % VOICE_PLAYERS
+	p.stream = vs[idx]
+	p.volume_db = VOICE_DB + linear_to_db(clampf(vol, 0.01, 1.0))
+	p.pitch_scale = 1.0 + randf_range(-0.02, 0.02)
+	p.play()
 
 static func set_muted(v: bool) -> void:
 	if I == null:
 		return
 	I.muted = v
 	if v:
-		I._music.stop()
+		I._fade_out_music(0.0)
 		I._ambient.stop()
+		for vp in I._voice_players:
+			vp.stop()
 		for p in I._players:
 			p.stop()
 		for k in I._loops:

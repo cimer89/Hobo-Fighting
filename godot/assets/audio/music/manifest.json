@@ -1,0 +1,59 @@
+{
+ "opis": "Muzyka ElevenLabs. Sfx.music(\"menu\"|\"walka\"|\"wygrana\"|\"przegrana\"), crossfade 0,8 s. Pętla: loop=true w .import + w kodzie.",
+ "pliki": [
+  {
+   "plik": "menu.ogg",
+   "tytul_11L": "Street Rascals Nocturne",
+   "prompt": "Instrumental, comedic Polish folk-punk with a small brass band, 110 BPM: tuba oom-pah bass, accordion, snare drum, trumpet melody, mischievous and cheeky mood like a cartoon about street rascals in an old European town at night. Loopable, no vocals.",
+   "zamowiona_dlugosc": "1:30",
+   "dlugosc_s": 83.99,
+   "petla": true,
+   "uwagi": "pętla wycięta w miejscu najlepszej zgodności rytmu z początkiem (korelacja 0,58), szew z przenikaniem 0,2 s; usunięte wyciszenie końcowe",
+   "model": "ElevenLabs Music v2.5",
+   "zrodlo": "ElevenLabs – konto Piotra",
+   "data": "2026-12-26",
+   "licencja": "zgodnie z planem ElevenLabs Piotra (płatny plan – użycie komercyjne dozwolone wg warunków ElevenLabs)",
+   "glosnosc": "-16 LUFS, stereo, OGG Vorbis q4"
+  },
+  {
+   "plik": "walka.ogg",
+   "tytul_11L": "Alleyway Accordion Scuffle",
+   "prompt": "Instrumental, energetic Balkan-ska brawl music, 140 BPM: fast off-beat guitar skank, brass stabs, accordion runs, punchy drums, comedic tension, cartoon fight in a pub alley. Builds slightly in the middle, loopable, no vocals.",
+   "zamowiona_dlugosc": "2:00",
+   "dlugosc_s": 115.29,
+   "petla": true,
+   "uwagi": "pętla w miejscu zgodności rytmu (korelacja 0,83, ~144 BPM), szew 0,2 s",
+   "model": "ElevenLabs Music v2.5",
+   "zrodlo": "ElevenLabs – konto Piotra",
+   "data": "2026-12-26",
+   "licencja": "zgodnie z planem ElevenLabs Piotra (płatny plan – użycie komercyjne dozwolone wg warunków ElevenLabs)",
+   "glosnosc": "-16 LUFS, stereo, OGG Vorbis q4"
+  },
+  {
+   "plik": "wygrana.ogg",
+   "tytul_11L": "Grand Triumph of the Tuba",
+   "prompt": "Instrumental. Short triumphant brass band victory fanfare, comedic, cartoon style, trumpets and tuba, ends with a big cymbal hit. No vocals.",
+   "zamowiona_dlugosc": "0:08",
+   "dlugosc_s": 5.9,
+   "petla": false,
+   "model": "ElevenLabs Music v2.5",
+   "zrodlo": "ElevenLabs – konto Piotra",
+   "data": "2026-12-26",
+   "licencja": "zgodnie z planem ElevenLabs Piotra (płatny plan – użycie komercyjne dozwolone wg warunków ElevenLabs)",
+   "glosnosc": "-16 LUFS, stereo, OGG Vorbis q4"
+  },
+  {
+   "plik": "przegrana.ogg",
+   "tytul_11L": "The Classic Slip Up",
+   "prompt": "Instrumental. Short sad trombone wah-wah-wah-waaah, comedic cartoon failure sting, ending. No vocals.",
+   "zamowiona_dlugosc": "0:06",
+   "dlugosc_s": 4.35,
+   "petla": false,
+   "model": "ElevenLabs Music v2.5",
+   "zrodlo": "ElevenLabs – konto Piotra",
+   "data": "2026-12-26",
+   "licencja": "zgodnie z planem ElevenLabs Piotra (płatny plan – użycie komercyjne dozwolone wg warunków ElevenLabs)",
+   "glosnosc": "-16 LUFS, stereo, OGG Vorbis q4"
+  }
+ ]
+}
