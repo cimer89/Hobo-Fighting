@@ -61,3 +61,8 @@ Budżet docelowy dla Redmi 9C (Helio G35, PowerVR GE8320, GL Compatibility): ≤
 Alternatywa niskobudżetowa: **Pixel art HD (nr 2)** – najlżejszy dla telefonu, ale kosztowny w ręcznym rysowaniu klatek. **HD-2D** odradzam na Redmi 9C (efekt zależy od postprocessu).
 
 Prompty (angielskie) do odtworzenia: `prompts.json` obok tego pliku.
+
+## DECYZJA Piotra (2026-12-26)
+- Plansza, rynek i otoczenie: **styl 3 – toon / cel-shading 3D**.
+- Postacie: wygląd **stylu 6 – ręcznie malowane**, wykonane jako **modele 3D z malowanym wyglądem** (szkielet, animacje, płynne obroty; bez wycinanek).
+- Nazwa gry w wersji Godot: **BLIND INSTINCT** (stara wersja webowa zostaje jako Hobo Fighting).
