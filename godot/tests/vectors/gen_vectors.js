@@ -1,5 +1,5 @@
 /* Generuje wektory testowe silnika walki z wersji przeglądarkowej (engine/combat.js).
-   node Tools/gen_vectors.js <ścieżka do combat.js> <wyjście.jsonl> [liczba]
+   node gen_vectors.js <ścieżka do combat.js> <wyjście.jsonl> [liczba]   (JOURNAL=1 – z dziennikiem)
    Każda linia: {"in": wejście Combat.run, "out": znormalizowany wynik}. Test w Unity liczy to samo w C# i porównuje. */
 const Combat = require(process.argv[2]);
 const fs = require('fs');
@@ -54,6 +54,8 @@ for (let n = 0; n < N; n++) {
     fighters: S.map(x => ({ id: x.id, pos: x.pos, hp: x.hp, out: x.out, sh: x.sh, shUsed: x.shUsed, dmgb: x.dmgb, dmgbUsed: x.dmgbUsed, moved: x.moved, cancel3: x.cancel3, drone: x.drone, pts: x.pts, log: x.log })),
     ev: S.ev, pend: S.pend, sheep: S.sheep, droneOn: S.droneOn, pudNew: S.pudNew, pudAll: S.pudAll
   };
+  /* JOURNAL=1: wektory także z dziennikiem rundy (S.journal) */
+  if (process.env.JOURNAL) o.journal = S.journal;
   out.push(JSON.stringify({ in: input, out: o }));
 }
 fs.writeFileSync(process.argv[3], out.join('\n') + '\n');
