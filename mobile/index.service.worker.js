@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798362350|3925899';
+const CACHE_VERSION = '1798369603|3294897';
 /** @type {string} */
 const CACHE_PREFIX = 'Blind Instinct-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
