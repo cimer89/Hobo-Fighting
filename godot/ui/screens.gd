@@ -146,6 +146,12 @@ static func menu(pick: Callable, st := {}) -> Control:
 	for c in items:
 		v.add_child(c)
 	ModernTheme.enter(items, dir)
+	var ver := ModernTheme.label("wersja " + str(ProjectSettings.get_setting("application/config/version", "")), 16, Color(1, 1, 1, 0.35), true)
+	ver.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	ver.offset_top = -34
+	ver.offset_bottom = -10
+	ver.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.add_child(ver)
 	return r
 
 # ——— gracze (krok 4: liczba graczy, człowiek / bot) – nowoczesna oprawa ———

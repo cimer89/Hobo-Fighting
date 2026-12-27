@@ -384,6 +384,7 @@ func _build_battle() -> void:
 	_layout()
 	board.set_zone(m.zone())
 	board.set_fog(fog_mode)
+	hud.fog_tag = fog_mode   # FOG: znacznik trybu w pasku
 	hud.set_round(m.round, m.zone(), m.br)
 
 func _ring_of(p) -> Color:

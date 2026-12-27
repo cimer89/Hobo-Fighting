@@ -104,6 +104,8 @@ func _ready() -> void:
 	bottom.add_child(bottom_box)
 	bottom.visible = false
 
+var fog_tag := false   # tryb Mgła – widoczny znacznik w pasku
+
 func set_round(r: int, zone: int, br: int) -> void:
 	round_lbl.text = "RUNDA %d" % r
 	if zone >= br or zone >= 3:
@@ -111,6 +113,8 @@ func set_round(r: int, zone: int, br: int) -> void:
 		zone_lbl.text = "strefa za %d %s" % [nxt - r, "rundę" if nxt - r == 1 else "rundy"] if Rules.zone_r(nxt, br) < br else "strefa: cała plansza"
 	else:
 		zone_lbl.text = "strefa: promień %d" % zone
+	if fog_tag:
+		zone_lbl.text = "MGŁA · " + zone_lbl.text
 
 ## Portrety graczy w górnym pasku (budowane raz na partię, potem tylko aktualizacja).
 func build_portraits(players: Array, ring_of: Callable) -> void:
