@@ -59,6 +59,7 @@ var fog_mode := false    # tryb Mgła (widoczność liczy core/fog.gd – integr
 var human := [true, false, false, false]
 var picks := ["", "", "", ""]
 var net: NetSession = null   # NET: gra online – źródło planów/decyzji graczy zdalnych (null = gra lokalna)
+var fogv: FogView = null     # FOG: warstwa widoku Mgły (lokalnie własna, online = net.fv); null = tryb klasyczny
 
 # ——————————————————————————————————————————— start
 func _ready() -> void:
@@ -351,6 +352,9 @@ func _start_match() -> void:
 	if net:   # NET: partia z faktu „start” gospodarza (wspólne ziarno, miejsca, postacie)
 		m = net.make_match(); seed_txt = m.seed; n_players = m.players.size(); teams = m.teams
 	rnd = Combat.rng(seed_txt + ":ui")
+	fogv = null   # FOG
+	if fog_mode:   # FOG: online – wspólna warstwa z NetSession (oś widoczności lokalnego gracza)
+		fogv = net.fv if net else FogView.new()   # FOG
 	if auto_cfg.get("bonus", 0) > 0:   # tylko testy: wszyscy zaczynają z bonusem (np. 6 = Refleks)
 		for p in m.players:
 			p.bonus = auto_cfg.bonus
@@ -464,20 +468,30 @@ func _placement() -> void:
 	if net:   # NET: zobowiązanie, czekanie na wszystkich, wspólne rozstawienie reszty
 		await net.sync_placement(self)
 	else:
+		if fogv:   # FOG: boty w Mgle nie znają pól przeciwników
+			for p in m.players:
+				if p.pos == null:
+					m.place(p.id, BotFog.start_choice(m, p, rnd))
 		m.auto_place(rnd)
 	# odsłonięcie wszystkich pozycji
 	hud.bottom_clear()
+	var fog_vis0 := Fog.visible_start(m, _fog_play_viewers()) if fogv else {}   # FOG: po rozstawieniu widać tylko swoich
 	for p in m.players:
 		if units.has(p.id):
 			units[p.id].visible = true
+			if fogv and not fog_vis0.has(p.id):   # FOG
+				units[p.id].set_fog_hidden(true, true)   # FOG
 			continue
 		var u := _spawn_unit(p)
+		if fogv and not fog_vis0.has(p.id):   # FOG: cudzy – od razu we mgle (bez pojawienia się i dźwięku)
+			u.set_fog_hidden(true, true)   # FOG
+			continue   # FOG
 		u.pop_in()
 		Sfx.play("step", 0.5)
 		await _wait(0.12)
-	if net and net.fog:   # NET: Mgła – widać tylko swoich
+	if fogv:   # FOG / NET: Mgła – widać tylko swoich
 		await _wait(0.2)
-		net.fog_planning(self)
+		fogv.apply_view(self, fog_vis0)   # FOG
 	hud.show_banner("POZYCJE STARTOWE", HoboTheme.GOLD, 0.8)
 	hud.bottom_add(HoboTheme.title("Pozycje startowe", 46, HoboTheme.INK))
 	for i in m.players.size():
@@ -538,14 +552,22 @@ func _round_loop() -> void:
 			net.fog_planning(self)
 		for p in m.alive_players():
 			if p.is_bot:
-				m.plans[p.id] = net.bot_plan(m, p) if net else Bot.plan(m, p, rnd)   # NET: boty deterministycznie u wszystkich
+				m.plans[p.id] = net.bot_plan(m, p) if net else (_fog_bot_plan(p) if fogv else Bot.plan(m, p, rnd))   # NET: boty deterministycznie u wszystkich # FOG: BotFog
 			elif net == null or (net.is_local(p.id) and net.need_plan(m)):   # NET: zdalni gracze planują u siebie
 				humans.append(p)
+		if fogv and net == null and humans.size() <= 1:   # FOG: z botem – widok człowieka (hotseat: po przekazaniu telefonu)
+			fogv.planning(self, Fog.viewers(m, humans[0].id) if humans.size() == 1 else _fog_play_viewers())
 		for hi in humans.size():
 			var p = humans[hi]
 			if humans.size() > 1:
+				if fogv:   # FOG: przekazanie telefonu – nic z widoku poprzedniego gracza
+					fogv.hide_all(self)
 				await _handover(p.name, p.ch, "Zaplanuje rundę %d." % m.round, _ring_of(p))
+				if fogv and net == null:   # FOG: widok planowania tego gracza (on, drużyna, ujawnieni)
+					fogv.planning(self, Fog.viewers(m, p.id), true)
 			await _plan_for(p, hi == humans.size() - 1)
+		if fogv and net == null and humans.size() > 1:   # FOG: wspólny ekran rozgrywki – tylko to, co jawne dla wszystkich
+			fogv.apply_view(self, Fog.visible_start(m, _fog_play_viewers()), true)
 		if net:   # NET: commit-reveal – czekamy na plany wszystkich
 			await net.sync_plans(self)
 		await _resolve_and_animate()
@@ -897,6 +919,8 @@ func _resolve_and_animate() -> void:
 		res = m.resolve(dec)
 		if net:   # NET: Mgła – oś widoczności mojego gracza
 			net.fog_timeline(m, res)
+		elif fogv:   # FOG: oś widoczności widza (z botem – człowiek, jeden telefon – wspólny ekran)
+			fogv.set_timeline(m, res, _fog_play_viewers())
 		var ev: Array = res.ev
 		var od := m.open_decisions(res, dec)
 		var stop := ev.size()
@@ -929,10 +953,17 @@ func _resolve_and_animate() -> void:
 	hud.bottom_clear()
 	if net:   # NET: pamięć botów w Mgle, wynik do widoku planowania
 		net.observe(m, res)
+	elif fogv:   # FOG: pamięć botów (Fog.observe) – przed apply()
+		NetGame.observe(m, res, true, fogv.mem)
 	var out := m.apply(res, dec)
 	if net:   # NET: skrót stanu (kontrola zgodności klientów)
 		net.after_round(m)
 	_sync_units()
+	if fogv:   # FOG: po rundzie widać swoich i tych, którzy zaatakowali i się nie ruszyli; odsłonięte pola zarastają mgłą
+		fogv.clear_timeline()
+		fogv.after_round(self, res, _fog_play_viewers())
+		if board.has_method("fog_close"):
+			board.fog_close()
 	await _wait(0.4)
 	for uu in units.values():   # ANIM: po rundzie postacie w spoczynku, nic nie zostaje na ekranie
 		uu.settle()
@@ -998,6 +1029,8 @@ func _decide_push(d, res) -> Array:
 	_end_fast()
 	if net and not net.ask_local(m, d, res):   # NET: decyzja bota / gracza zdalnego / z historii
 		return await net.remote_decision(self, d, res)
+	if by.is_bot and fogv and fogv.mem.has(str(d.by)):   # FOG: bot w Mgle decyduje z pamięci
+		return BotFog.push_choice(m, {"by": d.by, "id": d.id, "pos": d.pos}, res, fogv.mem[str(d.by)], rnd)
 	if by.is_bot:
 		return Bot.push_choice(m, {"by": d.by, "id": d.id, "pos": d.pos}, res, rnd)
 	hud.bottom_clear()
@@ -1016,6 +1049,8 @@ func _decide_dodge(d):
 	_end_fast()
 	if net and not net.ask_local(m, d, {}):   # NET: decyzja bota / gracza zdalnego / z historii
 		return await net.remote_decision(self, d, {})
+	if p.is_bot and fogv and fogv.mem.has(str(d.id)):   # FOG: bot w Mgle decyduje z pamięci
+		return BotFog.dodge_choice(m, str(d.id), fogv.mem[str(d.id)], rnd)
 	if p.is_bot:
 		return Bot.dodge_choice(m, d.id)
 	hud.show_banner("REFLEKS!", HoboTheme.MAGIC, 0.5)
@@ -1039,9 +1074,11 @@ func _animate(ev: Array, from: int, to: int) -> void:
 	while i < to and i < ev.size():
 		var e: Dictionary = ev[i]
 		var u: UnitView = units.get(str(e.get("id", "")))
-		if net and net.fog_skip(self, i, e):   # NET: Mgła – zdarzenie niewidoczne dla mnie (bez animacji)
+		if fogv and fogv.skip(self, i, e):   # NET / FOG: Mgła – zdarzenie niewidoczne dla widza (bez animacji)
 			i += 1
 			continue
+		if fogv:   # FOG: odsłonięte pola i ujawniani (atakujący, trafieni) – przed animacją
+			fogv.before(self, i, e)
 		anim_event.emit(e.k)
 		board.on_event(e)   # GAG-HOOK: gagi otoczenia (tylko dekoracja)
 		stats["ev_" + str(e.k)] = int(stats.get("ev_" + str(e.k), 0)) + 1
@@ -1062,7 +1099,7 @@ func _animate(ev: Array, from: int, to: int) -> void:
 				else:
 					# ruchy z tej samej fazy odtwarzane jednocześnie (jak w JS)
 					var batch := [e]
-					while i + 1 < to and ev[i + 1].k == "move" and ev[i + 1].get("ph") == e.get("ph") and bool(ev[i + 1].get("dodge", false)) == bool(e.get("dodge", false)) and not ev[i + 1].get("tele", false) and (net == null or net.fog_show(i + 1)):   # NET: Mgła
+					while i + 1 < to and ev[i + 1].k == "move" and ev[i + 1].get("ph") == e.get("ph") and bool(ev[i + 1].get("dodge", false)) == bool(e.get("dodge", false)) and not ev[i + 1].get("tele", false) and (fogv == null or fogv.show(i + 1)):   # NET / FOG: Mgła
 						i += 1
 						batch.append(ev[i])
 					await _anim_moves(batch)
@@ -1098,7 +1135,7 @@ func _animate(ev: Array, from: int, to: int) -> void:
 				pass
 			"dmg":
 				var batch := [e]
-				while i + 1 < to and ev[i + 1].k == "dmg" and ev[i + 1].get("ph") == e.get("ph") and ev[i + 1].get("w") == e.get("w") and (net == null or net.fog_show(i + 1)):   # NET: Mgła
+				while i + 1 < to and ev[i + 1].k == "dmg" and ev[i + 1].get("ph") == e.get("ph") and ev[i + 1].get("w") == e.get("w") and (fogv == null or fogv.show(i + 1)):   # NET / FOG: Mgła
 					i += 1
 					batch.append(ev[i])
 				await _anim_dmg(batch)
@@ -1200,8 +1237,8 @@ func _animate(ev: Array, from: int, to: int) -> void:
 					Sfx.play("levelup", 0.7)
 					_log(_nm(e.id) + ": rzut kołem po rundzie! (" + Rules.trigger_why(str(e.get("why", ""))) + ")")
 					await _wait(0.5)
-		if net:   # NET: Mgła – kto jest widoczny po zdarzeniu
-			net.fog_after(self, i)
+		if fogv:   # NET / FOG: Mgła – kto jest widoczny po zdarzeniu
+			fogv.after(self, i)
 		i += 1
 
 func _anim_moves(batch: Array) -> void:
@@ -1297,6 +1334,9 @@ func _anim_drone(e: Dictionary, u: UnitView) -> void:
 		return
 	var dr: _Drone = _ensure_drone(str(e.id), 2)
 	var to := board.pos_of(e.to) + Vector2(0, -60)
+	if fogv and u.fog_hidden:   # FOG: Przemo we mgle – dron spada z nieba nad cel (start nie zdradza jego pola)
+		dr.position = to + Vector2(0, -board.s * 4.0)
+		dr.visible = true
 	u.face_point(board.pos_of(e.to))
 	_log(_nm(e.id) + " wysyła drona")
 	Sfx.play("drone")
@@ -1374,9 +1414,31 @@ func fog_reveal(cells: Array, also_ids: Array = []) -> void:
 		if also_ids.has(id) or _has(cells, u.hex):
 			u.set_fog_hidden(false)
 
-## Co widzi gracz `viewer` w planowaniu. Na razie (bez Fog): wszyscy. TODO: Fog.visible_for(m, viewer).
+## Co widzi gracz `viewer` w planowaniu (Fog.planning_view). # FOG
 func fog_visible_ids(viewer: String) -> Array:
-	return units.keys()
+	if not fog_mode or m == null:   # FOG
+		return units.keys()
+	var v := Fog.planning_view(m, fogv.last_res if fogv else null, Fog.viewers(m, viewer))   # FOG
+	return units.keys().filter(func(id): return v.has(id))   # FOG
+
+## Widz wspólnego ekranu (rozgrywka, po rundzie): online – mój gracz; z botem – człowiek (i jego drużyna);
+## jeden telefon z kilkoma ludźmi różnych drużyn – [] (tylko to, co ujawnione dla wszystkich). # FOG
+func _fog_play_viewers() -> Array:
+	if net:   # FOG / NET
+		return net.viewers(m)
+	var hs := m.players.filter(func(p): return not p.is_bot)   # FOG
+	if hs.is_empty():   # FOG: same boty (testy) – jak obserwator
+		return []
+	for p in hs:   # FOG: wszyscy ludzie w jednej drużynie – wspólny widok drużyny
+		if hs.size() > 1 and (not m.teams or p.team != hs[0].team):
+			return []
+	return Fog.viewers(m, hs[0].id)   # FOG
+
+## Plan bota w Mgle: BotFog z własną pamięcią (Fog.observe po każdej rundzie). # FOG
+func _fog_bot_plan(p) -> Array:
+	if not fogv.mem.has(p.id):   # FOG
+		fogv.mem[p.id] = Fog.new_memory()   # FOG
+	return BotFog.plan(m, p, fogv.mem[p.id], rnd)   # FOG
 
 # ——— owca, dron, kałuże ———
 func _ensure_sheep(id: String, h: Array) -> UnitView:
@@ -1477,6 +1539,8 @@ func _explain(e: Dictionary) -> String:
 func _journal(res: Dictionary) -> Array:
 	var out := []
 	for e in res.get("journal", []):
+		if fogv and not (str(e.get("k", "")) in ["dmg", "shield", "eliminacja", "śmierć owcy"]):   # FOG: dziennik bez pól i ruchów
+			continue
 		if str(e.get("k", "")) in JOURNAL_KINDS:
 			out.append(_explain(e))
 	return out
@@ -1531,6 +1595,8 @@ func _round_results(res: Dictionary) -> void:
 		var plan = _round_plans.get(p.id)
 		var pos0: Array = _round_pos0.get(p.id, [])
 		var ptxt := Rules.plan_text(p.ch, pos0, plan) if plan != null and not pos0.is_empty() else ("odpadł" if not p.alive else "bez planu")
+		if fogv and p.alive and not _fog_play_viewers().has(p.id):   # FOG: cudzy plan (pola, ruchy) zostaje we mgle
+			ptxt = "plan ukryty we mgle"
 		var log_txt := "; ".join(hurt.get(str(p.id), [])) if hurt.has(str(p.id)) else "bez obrażeń"
 		rows.append({"name": "%s: %s" % [p.name, Eng.short_name(p.ch)], "ch": p.ch, "col": _ring_of(p), "hp": int(p.hp) if p.alive else 0,
 			"alive": p.alive, "pts": int(p.pts_d) + int(p.pts_m), "plan": ptxt, "log": log_txt, "hurt": hurt.has(str(p.id)),
@@ -1626,6 +1692,10 @@ func _end_screen() -> void:
 	Sfx.play("sfx_tlum_hura", 0.7)   # ANIM: wygrana
 	Sfx.music("wygrana" if _local_won(w) else "przegrana")   # 3D: muzyka końca partii
 	board.on_game_end()   # GAG-HOOK: barman z tacą, śpiący klaszcze
+	if fogv:   # FOG: koniec partii – mgła opada, widać wszystkich
+		fogv.show_all(self)
+		if board.has_method("set_fog"):
+			board.set_fog(false)
 	var win_ch := ""
 	for p in m.alive_players():
 		if units.has(p.id):

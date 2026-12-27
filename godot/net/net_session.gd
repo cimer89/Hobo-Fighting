@@ -19,7 +19,7 @@ var _ver := -1
 var _status := ""
 var _tick_s := -1
 var _bar: Label
-var _tl := []                    # oś Mgły dla bieżącego wyniku (Fog.timeline)
+var fv := FogView.new()          # Mgła: warstwa widoku wspólna z grą lokalną (game/fog_view.gd)
 var _local_dec := {}             # decyzja lokalna w toku: {t, value}
 var _catch := false
 var _reported_bad := {}
@@ -131,6 +131,7 @@ func status_color() -> Color:
 func make_match() -> Match:
 	start = room.start_info()
 	fog = bool(start.fog)
+	fv.mem = mem
 	var m := NetGame.make_match(start, room.picks())
 	room.begin_round(0, NetGame.expected(m, start))
 	return m
@@ -207,21 +208,8 @@ func sync_placement(f) -> void:
 func fog_planning(f) -> void:
 	if not fog:
 		return
-	var view := Fog.planning_view(f.m, last_res, viewers(f.m))
-	_apply_view(f, view, true)
-
-func _apply_view(f, view: Dictionary, instant := false) -> void:
-	for id in f.units:
-		var u = f.units[id]
-		var vis: bool = view.has(id)
-		if vis and not Eng.same(u.hex, view[id]):
-			u.hex = Eng.hx(view[id])
-			u.position = f.board.pos_of(u.hex)
-		u.set_fog_hidden(not vis, instant)
-	for id in f.sheep:
-		f.sheep[id].set_fog_hidden(not view.has(Fog.sheep_key(id)), instant)
-	for id in f.drones:
-		f.drones[id].visible = view.has(id) or view.has(Fog.drone_key(id))
+	fv.last_res = last_res
+	fv.planning(f, viewers(f.m), true)
 
 ## Planowanie: true = lokalny gracz ma jeszcze wybrać plan tej rundy.
 func need_plan(m: Match) -> bool:
@@ -329,12 +317,16 @@ func remote_decision(f, d: Dictionary, res: Dictionary):
 # ——————————————————————————————— rozstrzygnięcie i Mgła w odtwarzaniu
 ## Po każdym m.resolve(dec) (przed animacją): oś widoczności dla mojego gracza.
 func fog_timeline(m: Match, res: Dictionary) -> void:
-	_tl = Fog.timeline(res, m, viewers(m)) if fog else []
+	if fog:
+		fv.set_timeline(m, res, viewers(m))
+	else:
+		fv.clear_timeline()
 
 ## Przed apply(): pamięć botów w Mgle, wynik do widoku planowania.
 func observe(m: Match, res: Dictionary) -> void:
 	NetGame.observe(m, res, fog, mem)
 	last_res = res
+	fv.last_res = res
 
 ## Po apply(): skrót stanu do kontroli zgodności.
 func after_round(m: Match) -> void:
@@ -342,54 +334,15 @@ func after_round(m: Match) -> void:
 	room.report_hash(m.round, NetGame.state_hash(m))
 
 func fog_show(i: int) -> bool:
-	return _tl.is_empty() or i >= _tl.size() or _tl[i].mode == Fog.SHOW
+	return fv.show(i)
 
 ## Zdarzenie niewidoczne dla mnie: stan widoku zmieniam po cichu, bez animacji. true = pomiń animację.
 func fog_skip(f, i: int, e: Dictionary) -> bool:
-	if fog_show(i):
-		return false
-	var t: Dictionary = _tl[i]
-	var id := str(e.get("id", ""))
-	var u = f.units.get(id)
-	match e.k:
-		"move", "knock", "push", "charge":
-			if u and e.get("to") != null:
-				u.hex = Eng.hx(e.to)
-				if t.mode == Fog.VANISH:
-					u.set_fog_hidden(true)
-				else:
-					u.position = f.board.pos_of(u.hex)
-		"smove", "scharge":
-			var sv = f.sheep.get(id)
-			if sv and e.get("to") != null:
-				var to = e.from if e.get("back", false) else e.to
-				sv.hex = Eng.hx(to)
-				sv.position = f.board.pos_of(sv.hex)
-		"summon":
-			var sv2 = f._ensure_sheep(id, Eng.hx(e.to))
-			sv2.set_fog_hidden(true, true)
-		"sheephit":
-			f._remove_sheep(id)
-		"dmg":
-			var n := int(e.get("n", 1))
-			f.anim_hp[id] = int(f.anim_hp.get(id, 5)) - n
-			if u:
-				u.set_hp(maxi(0, f.anim_hp[id]))
-			f.hud.set_portrait_hp(id, maxi(0, f.anim_hp[id]))
-		"out":
-			f._log(f._nm(id) + " odpada z gry")
-			f._remove_drone(id)
-	fog_after(f, i)
-	return true
+	return fv.skip(f, i, e)
 
-## Po zdarzeniu: kto jest teraz widoczny + błysk ujawnionych pól.
+## Po zdarzeniu: kto jest teraz widoczny.
 func fog_after(f, i: int) -> void:
-	if _tl.is_empty() or i >= _tl.size():
-		return
-	var t: Dictionary = _tl[i]
-	_apply_view(f, t.units)
-	for c in t.cells:
-		f.fxl.reveal(c)
+	fv.after(f, i)
 
 func finished() -> void:
 	store.set_done(room.code)

@@ -1,7 +1,8 @@
 extends SceneTree
 ## Test całej pętli UI w przyspieszeniu (headless): kilka partii z animacjami do końca.
 ## „Ludzie” sterowani automatem przez te same ekrany co gracz (wybór postaci, rozstawienie, planowanie, decyzje).
-## Uruchom: godot --headless --path godot --script res://game/dev_autoplay.gd [-- liczba_partii [2d]]
+## Uruchom: godot --headless --path godot --script res://game/dev_autoplay.gd [-- liczba_partii [2d] [mgla]]
+## „mgla” – wszystkie partie w trybie MGŁA (widok wg core/fog.gd, boty BotFog).
 
 const CONFIGS := [
 	{"n": 2, "teams": false, "human": [true, false, false, false]},
@@ -19,6 +20,7 @@ var _games := 4
 var _flow: Node
 var _t0 := 0
 var _results := []
+var _fog := false
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -26,6 +28,7 @@ func _initialize() -> void:
 		_games = int(args[0])
 	if "2d" in args:   # zapasowy widok 2D (GameFlow.USE_3D = false)
 		GameFlow.USE_3D = false
+	_fog = "mgla" in args
 	_next()
 
 func _next() -> void:
@@ -44,6 +47,8 @@ func _next() -> void:
 	cfg["robot"] = true
 	cfg["speed"] = SPEED
 	cfg["seed"] = "auto%d" % _game
+	if _fog:
+		cfg["fog"] = true
 	GameFlow.auto_cfg = cfg
 	_game += 1
 	_t0 = Time.get_ticks_msec()

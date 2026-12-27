@@ -13,6 +13,10 @@ const PITCH := 46.0            # nachylenie kamery (stopnie od poziomu)
 const FOV_W := 50.0            # poziomy kąt widzenia (KEEP_WIDTH)
 const SH_OVER := "res://assets/world3d/hex_overlay.gdshader"
 const SH_BLOB := "res://assets/world3d/blob.gdshader"
+const SH_FOG := "res://assets/world3d/fog_dense.gdshader"
+const FOG_LAYERS := [0.08, 0.55, 1.1]   # wysokości warstw gęstej mgły (tryb MGŁA), jakość wysoka
+const FOG_LAYERS_LO := [0.1, 0.85]      # jakość niska (telefon): 2 warstwy – mniej wypełnienia ekranu
+const FOG_CLEAR_MAX := 32
 
 ## Jakość: 0 = niska (render 3D w 0,75 ekranu, bez MSAA, mniej kłębów mgły), 1 = wysoka (pełna rozdzielczość, MSAA 2×),
 ## −1 = automatycznie: niska na telefonie (słabe GPU typu PowerVR GE8320), wysoka na komputerze. UI 2D zawsze ostre.
@@ -34,6 +38,7 @@ var plates_mi: MeshInstance3D
 var zone_mi: MeshInstance3D
 var hl_mm: MultiMeshInstance3D
 var fog_mm: MultiMeshInstance3D
+var fog_dense: MeshInstance3D  # tryb MGŁA: warstwy kłębiącej się mgły nad planszą (1 draw call)
 var pud_mm: MultiMeshInstance3D
 var blob_mm: MultiMeshInstance3D
 var gags3: WorldGags
@@ -103,6 +108,16 @@ func _init() -> void:
 	pud_mm = _overlay("Kaluze", 0.012)
 	hl_mm = _overlay("Podswietlenia", 0.02)
 	fog_mm = _overlay("MglaPol", 0.05)
+	fog_dense = MeshInstance3D.new()
+	fog_dense.name = "MglaGesta"
+	var fm := ShaderMaterial.new()
+	fm.shader = load(SH_FOG)
+	fm.set_shader_parameter("noise_tex", _fog_noise())
+	fm.render_priority = -10   # przed innymi przezroczystymi: podświetlenia, kałuże, cienie i efekty leżą NA mgle
+	fog_dense.material_override = fm
+	fog_dense.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fog_dense.visible = false
+	root3.add_child(fog_dense)
 	blob_mm = _make_blobs()
 	units3 = Node3D.new(); units3.name = "Postacie"
 	root3.add_child(units3)
@@ -268,7 +283,8 @@ func fit_screen(radius: int, p_vs: Vector2, top: float, bottom: float) -> Vector
 	view.position = -base
 	view.scale = Vector2.ONE / k
 	WorldView.set_board_radius(float(br) * 1.5 + 1.2)
-	world3.set_mist_ring(float(br) * 1.5 + 1.0, 18 if q() == 0 else 26)
+	world3.set_mist_ring(float(br) * 1.5 + 1.0, 18 if q() == 0 else 26, 1.7 if fog else 1.0)
+	_build_fog_dense()
 	_rebuild()
 	return base
 
@@ -314,6 +330,8 @@ func set_fog(on: bool) -> void:
 	if on != fog:
 		fog = on
 		_update_fog()
+		if world3 and not cells.is_empty():
+			world3.set_mist_ring(float(br) * 1.5 + 1.0, 18 if q() == 0 else 26, 1.7 if fog else 1.0)
 
 func set_zone(z: int) -> void:
 	if z == zone:
@@ -364,6 +382,8 @@ func _process(_d: float) -> void:
 		_hl_dirty = false
 		_update_hl()
 	_update_blobs()
+	if fog:
+		_update_fog_clear()
 
 func _update_hl() -> void:
 	var mm := hl_mm.multimesh
@@ -377,42 +397,106 @@ func _update_hl() -> void:
 		mm.set_instance_custom_data(i, Color(1.0 if e.ring else 0.0, float(i) * 0.7, 0, maxf(0.0, float(e.get("fill", -1.0)))))
 		i += 1
 
-# ——————————————————————————————————————— mgła pól (tryb MGŁA)
-func _update_fog() -> void:
-	var mm := fog_mm.multimesh
-	if not fog:
-		mm.instance_count = 0
-		return
-	mm.instance_count = cells.size()
-	for i in cells.size():
-		var c := hex3(cells[i])
-		mm.set_instance_transform(i, Transform3D(Basis(), Vector3(c.x, 0, c.z)))
-		mm.set_instance_color(i, Color(0.42, 0.45, 0.58, 0.85))
-		mm.set_instance_custom_data(i, Color(2, float(i) * 1.37, _fog_clear.get(Eng.key(cells[i]), 0.0), 0))
+# ——————————————————————————————————————— mgła (tryb MGŁA)
+## Gęsta mgła: FOG_LAYERS poziomych warstw nad planszą w jednej siatce (shader fog_dense). Warstwa na wysokości h
+## jest przesunięta do kamery o h·ctg(PITCH), żeby jej rzut na bruk przykrywał całą planszę.
+func _build_fog_dense() -> void:
+	var r := float(br) * sqrt(3.0) + 1.6
+	var v := PackedVector3Array()
+	var c := PackedColorArray()
+	var idx := PackedInt32Array()
+	var layers: Array = FOG_LAYERS if q() >= 1 else FOG_LAYERS_LO
+	for li in layers.size():
+		var h: float = layers[li]
+		var dz := h / tan(deg_to_rad(PITCH))
+		var x0 := -r - 1.0; var x1 := r + 1.0
+		var z0 := -r - 1.0 + dz; var z1 := r + 1.0 + dz
+		var b := v.size()
+		var lc := Color(float(li) / maxf(1.0, layers.size() - 1.0), 0, 0, 1)
+		for p in [Vector3(x0, h, z0), Vector3(x1, h, z0), Vector3(x1, h, z1), Vector3(x0, h, z1)]:
+			v.append(p)
+			c.append(lc)
+		idx.append_array([b, b + 1, b + 2, b, b + 2, b + 3])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_COLOR] = c
+	arr[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	fog_dense.mesh = m
+	var mat: ShaderMaterial = fog_dense.material_override
+	mat.set_shader_parameter("board_r", float(br) * sqrt(3.0) + 0.9)
+	mat.set_shader_parameter("density", 0.62 if layers.size() >= 3 else 0.74)
 
-## Odsłonięcie pola: mgła rozwiewa się od środka i po chwili wraca (FxLayer.reveal → tu).
+## Bezszwowa tekstura szumu dla gęstej mgły (128 px, raz na grę – generowana synchronicznie).
+static var _noise_cache: ImageTexture
+static func _fog_noise() -> ImageTexture:
+	if _noise_cache == null:
+		var n := FastNoiseLite.new()
+		n.noise_type = FastNoiseLite.TYPE_PERLIN
+		n.frequency = 1.0 / 32.0
+		n.fractal_octaves = 3
+		n.seed = 7
+		var img := n.get_seamless_image(128, 128)
+		img.convert(Image.FORMAT_L8)
+		img.generate_mipmaps()
+		_noise_cache = ImageTexture.create_from_image(img)
+	return _noise_cache
+
+func _update_fog() -> void:
+	# stare nakładki mgły na pojedynczych polach zastąpione gęstą mgłą (fog_dense) – zero instancji
+	fog_mm.multimesh.instance_count = 0
+	fog_dense.visible = fog
+	if not fog:
+		_fog_clear.clear()
+
+## Dziury w mgle: widoczne postacie (siła = ich krycie – chowana postać „zarasta” mgłą) i odsłonięte pola.
+func _update_fog_clear() -> void:
+	var pts := PackedVector4Array()
+	for u in _blobs:
+		if pts.size() >= FOG_CLEAR_MAX:
+			break
+		if is_instance_valid(u) and u.blob_visible():
+			var g: Vector3 = u._ground
+			pts.append(Vector4(g.x, g.z, 1.0 if u.ch == "Owca" else 1.2, clampf(u.modulate.a, 0.0, 1.0)))
+	for k in _fog_clear:
+		if pts.size() >= FOG_CLEAR_MAX:
+			break
+		var v: float = _fog_clear[k]
+		if v > 0.01:
+			var c := hex3(Hexes.from_key(k))
+			pts.append(Vector4(c.x, c.z, 0.98, v))
+	var n := pts.size()
+	pts.resize(FOG_CLEAR_MAX)
+	var mat: ShaderMaterial = fog_dense.material_override
+	mat.set_shader_parameter("clear_pts", pts)
+	mat.set_shader_parameter("clear_n", n)
+
+## Odsłonięcie pola (FxLayer.reveal → tu): mgła rozwiewa się wokół pola i zostaje rozwiana do końca rundy (fog_close).
 func fog_reveal(h, dur := 0.9) -> void:
 	if not fog:
 		return
 	var k := Eng.key(h)
-	var idx := -1
-	for i in cells.size():
-		if Eng.key(cells[i]) == k:
-			idx = i
-			break
-	if idx < 0:
+	var from: float = _fog_clear.get(k, 0.0)
+	if from >= 0.99:
 		return
 	var tw := create_tween()
-	tw.tween_method(func(v: float): _set_fog_clear(idx, k, v), 0.0, 1.0, dur * 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tw.tween_interval(dur * 0.9)
-	tw.tween_method(func(v: float): _set_fog_clear(idx, k, v), 1.0, 0.0, dur * 0.8).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_method(func(v: float): _fog_clear[k] = v, from, 1.0, dur * 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 
-func _set_fog_clear(idx: int, k: String, v: float) -> void:
-	_fog_clear[k] = v
-	var mm := fog_mm.multimesh
-	if idx < mm.instance_count:
-		var cd := mm.get_instance_custom_data(idx)
-		mm.set_instance_custom_data(idx, Color(cd.r, cd.g, v, 0))
+## Po rundzie mgła wraca na odsłonięte pola.
+func fog_close(dur := 0.9) -> void:
+	if _fog_clear.is_empty():
+		return
+	var keys := _fog_clear.keys()
+	var start := {}
+	for k in keys:
+		start[k] = _fog_clear[k]
+	var tw := create_tween()
+	tw.tween_method(func(t: float):
+		for k in keys:
+			_fog_clear[k] = start[k] * (1.0 - t), 0.0, 1.0, dur).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func(): _fog_clear.clear())
 
 # ——————————————————————————————————————— płyty i taśma strefy
 func _build_plates() -> void:
