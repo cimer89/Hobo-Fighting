@@ -1,0 +1,61 @@
+{
+ "anims": {
+  "idle": {
+   "len": 2.2,
+   "loop": true,
+   "events": {}
+  },
+  "walk": {
+   "len": 0.595,
+   "loop": true,
+   "events": {}
+  },
+  "attack": {
+   "len": 0.807,
+   "loop": false,
+   "events": {
+    "hit": 0.357
+   }
+  },
+  "bleat": {
+   "len": 1.2,
+   "loop": false,
+   "events": {
+    "sound": 0.28
+   }
+  },
+  "hit": {
+   "len": 0.45,
+   "loop": false,
+   "events": {
+    "impact": 0.06
+   }
+  },
+  "ko": {
+   "len": 1.0,
+   "loop": false,
+   "events": {
+    "impact": 0.08,
+    "ground": 0.5
+   }
+  },
+  "dodge": {
+   "len": 0.5,
+   "loop": false,
+   "events": {
+    "evade": 0.2
+   }
+  },
+  "victory": {
+   "len": 0.9,
+   "loop": true,
+   "events": {}
+  }
+ },
+ "walk_speed": 1.008,
+ "file": "owca.glb",
+ "bytes": 477536,
+ "tris": 2598,
+ "bones": 20,
+ "height": 0.92
+}

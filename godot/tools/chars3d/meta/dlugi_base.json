@@ -1,0 +1,14 @@
+{
+ "kto": "dlugi",
+ "tris_body": 5517,
+ "H": 1.92,
+ "props": [
+  "prop_dlugi"
+ ],
+ "tris_prop": 90,
+ "two_hand_local": [
+  0,
+  0,
+  0.45
+ ]
+}

@@ -1,0 +1,951 @@
+{
+  "attach": {
+    "hand_l": "LeftHand",
+    "hand_r": "RightHand",
+    "head_top": "HeadTop",
+    "muzzle": "Muzzle"
+  },
+  "chars": {
+    "byku": {
+      "anims": {
+        "attack": {
+          "events": {
+            "hit": 0.413
+          },
+          "len": 1.033,
+          "loop": false
+        },
+        "block": {
+          "events": {
+            "impact": 0.1
+          },
+          "len": 0.667,
+          "loop": false
+        },
+        "charge": {
+          "events": {},
+          "len": 0.667,
+          "loop": true
+        },
+        "dodge": {
+          "events": {
+            "evade": 0.25
+          },
+          "len": 0.733,
+          "loop": false
+        },
+        "hit": {
+          "events": {
+            "impact": 0.06
+          },
+          "len": 0.667,
+          "loop": false
+        },
+        "idle": {
+          "events": {},
+          "len": 3.3,
+          "loop": true
+        },
+        "jump": {
+          "events": {
+            "land": 1.0,
+            "takeoff": 0.45
+          },
+          "len": 1.533,
+          "loop": false
+        },
+        "ko": {
+          "events": {
+            "ground": 1.0,
+            "impact": 0.1
+          },
+          "len": 1.767,
+          "loop": false
+        },
+        "victory": {
+          "events": {},
+          "len": 1.667,
+          "loop": true
+        },
+        "walk": {
+          "events": {},
+          "len": 1.167,
+          "loop": true
+        }
+      },
+      "bones": 23,
+      "bytes": 817372,
+      "charge_speed": 2.918,
+      "file": "byku.glb",
+      "height": 2.05,
+      "meshes": [
+        "body"
+      ],
+      "points": {
+        "hand_l": {
+          "bone": "LeftHand",
+          "rest": [
+            0.756,
+            1.259,
+            0.15
+          ]
+        },
+        "hand_r": {
+          "bone": "RightHand",
+          "rest": [
+            -0.641,
+            1.095,
+            0.108
+          ]
+        },
+        "head_top": {
+          "bone": "HeadTop",
+          "rest": [
+            0.0,
+            2.05,
+            0.183
+          ]
+        },
+        "muzzle": {
+          "bone": "Muzzle",
+          "rest": [
+            -0.664,
+            0.987,
+            0.113
+          ]
+        }
+      },
+      "texture_px": 1024,
+      "tris": 5810,
+      "walk_speed": 0.813
+    },
+    "ciotka": {
+      "anims": {
+        "attack": {
+          "events": {
+            "hit": 0.456
+          },
+          "len": 0.967,
+          "loop": false
+        },
+        "block": {
+          "events": {
+            "impact": 0.076
+          },
+          "len": 0.5,
+          "loop": false
+        },
+        "dodge": {
+          "events": {
+            "evade": 0.19
+          },
+          "len": 0.567,
+          "loop": false
+        },
+        "hit": {
+          "events": {
+            "impact": 0.06
+          },
+          "len": 0.5,
+          "loop": false
+        },
+        "idle": {
+          "events": {},
+          "len": 2.5,
+          "loop": true
+        },
+        "ko": {
+          "events": {
+            "ground": 0.76,
+            "impact": 0.076
+          },
+          "len": 1.367,
+          "loop": false
+        },
+        "victory": {
+          "events": {},
+          "len": 1.267,
+          "loop": true
+        },
+        "walk": {
+          "events": {},
+          "len": 0.967,
+          "loop": true
+        }
+      },
+      "bones": 23,
+      "bytes": 730284,
+      "file": "ciotka.glb",
+      "height": 1.72,
+      "meshes": [
+        "body"
+      ],
+      "points": {
+        "hand_l": {
+          "bone": "LeftHand",
+          "rest": [
+            0.486,
+            0.82,
+            0.011
+          ]
+        },
+        "hand_r": {
+          "bone": "RightHand",
+          "rest": [
+            -0.449,
+            0.864,
+            0.011
+          ]
+        },
+        "head_top": {
+          "bone": "HeadTop",
+          "rest": [
+            0.0,
+            1.72,
+            0.022
+          ]
+        },
+        "muzzle": {
+          "bone": "Muzzle",
+          "rest": [
+            -0.493,
+            0.783,
+            0.023
+          ]
+        }
+      },
+      "texture_px": 1024,
+      "tris": 5774,
+      "walk_speed": 0.803
+    },
+    "dlugi": {
+      "anims": {
+        "attack": {
+          "events": {
+            "hit": 0.42
+          },
+          "len": 1.033,
+          "loop": false
+        },
+        "block": {
+          "events": {
+            "impact": 0.084
+          },
+          "len": 0.567,
+          "loop": false
+        },
+        "dodge": {
+          "events": {
+            "evade": 0.21
+          },
+          "len": 0.6,
+          "loop": false
+        },
+        "hit": {
+          "events": {
+            "impact": 0.06
+          },
+          "len": 0.567,
+          "loop": false
+        },
+        "idle": {
+          "events": {},
+          "len": 2.767,
+          "loop": true
+        },
+        "ko": {
+          "events": {
+            "ground": 0.84,
+            "impact": 0.084
+          },
+          "len": 1.5,
+          "loop": false
+        },
+        "victory": {
+          "events": {},
+          "len": 1.4,
+          "loop": true
+        },
+        "walk": {
+          "events": {},
+          "len": 1.1,
+          "loop": true
+        }
+      },
+      "bones": 23,
+      "bytes": 742592,
+      "file": "dlugi.glb",
+      "height": 1.92,
+      "meshes": [
+        "body"
+      ],
+      "points": {
+        "hand_l": {
+          "bone": "LeftHand",
+          "rest": [
+            0.328,
+            1.092,
+            -0.033
+          ]
+        },
+        "hand_r": {
+          "bone": "RightHand",
+          "rest": [
+            -0.434,
+            1.078,
+            -0.039
+          ]
+        },
+        "head_top": {
+          "bone": "HeadTop",
+          "rest": [
+            0.0,
+            1.92,
+            0.026
+          ]
+        },
+        "muzzle": {
+          "bone": "Muzzle",
+          "rest": [
+            -0.456,
+            1.006,
+            1.544
+          ]
+        }
+      },
+      "texture_px": 1024,
+      "tris": 5475,
+      "walk_speed": 0.799
+    },
+    "owca": {
+      "anims": {
+        "attack": {
+          "events": {
+            "hit": 0.357
+          },
+          "len": 0.833,
+          "loop": false
+        },
+        "bleat": {
+          "events": {
+            "sound": 0.28
+          },
+          "len": 1.233,
+          "loop": false
+        },
+        "dodge": {
+          "events": {
+            "evade": 0.2
+          },
+          "len": 0.533,
+          "loop": false
+        },
+        "hit": {
+          "events": {
+            "impact": 0.06
+          },
+          "len": 0.5,
+          "loop": false
+        },
+        "idle": {
+          "events": {},
+          "len": 2.233,
+          "loop": true
+        },
+        "ko": {
+          "events": {
+            "ground": 0.5,
+            "impact": 0.08
+          },
+          "len": 1.033,
+          "loop": false
+        },
+        "victory": {
+          "events": {},
+          "len": 0.933,
+          "loop": true
+        },
+        "walk": {
+          "events": {},
+          "len": 0.633,
+          "loop": true
+        }
+      },
+      "bones": 20,
+      "bytes": 477536,
+      "file": "owca.glb",
+      "height": 0.95,
+      "meshes": [
+        "body"
+      ],
+      "points": {
+        "hand_l": {
+          "bone": "Muzzle",
+          "rest": [
+            0.0,
+            0.589,
+            0.615
+          ]
+        },
+        "hand_r": {
+          "bone": "Muzzle",
+          "rest": [
+            0.0,
+            0.589,
+            0.615
+          ]
+        },
+        "head_top": {
+          "bone": "HeadTop",
+          "rest": [
+            0.0,
+            0.949,
+            0.457
+          ]
+        },
+        "muzzle": {
+          "bone": "Muzzle",
+          "rest": [
+            0.0,
+            0.589,
+            0.615
+          ]
+        }
+      },
+      "texture_px": 1024,
+      "tris": 2598,
+      "walk_speed": 1.008
+    },
+    "pasterz": {
+      "anims": {
+        "attack": {
+          "events": {
+            "hit": 0.529
+          },
+          "len": 1.233,
+          "loop": false
+        },
+        "block": {
+          "events": {
+            "impact": 0.092
+          },
+          "len": 0.6,
+          "loop": false
+        },
+        "dodge": {
+          "events": {
+            "evade": 0.23
+          },
+          "len": 0.667,
+          "loop": false
+        },
+        "hit": {
+          "events": {
+            "impact": 0.06
+          },
+          "len": 0.6,
+          "loop": false
+        },
+        "idle": {
+          "events": {},
+          "len": 3.033,
+          "loop": true
+        },
+        "ko": {
+          "events": {
+            "ground": 0.92,
+            "impact": 0.092
+          },
+          "len": 1.633,
+          "loop": false
+        },
+        "victory": {
+          "events": {},
+          "len": 1.533,
+          "loop": true
+        },
+        "walk": {
+          "events": {},
+          "len": 1.167,
+          "loop": true
+        }
+      },
+      "bones": 23,
+      "bytes": 768768,
+      "file": "pasterz.glb",
+      "height": 1.78,
+      "meshes": [
+        "body"
+      ],
+      "points": {
+        "hand_l": {
+          "bone": "LeftHand",
+          "rest": [
+            0.455,
+            0.951,
+            -0.028
+          ]
+        },
+        "hand_r": {
+          "bone": "RightHand",
+          "rest": [
+            -0.465,
+            0.96,
+            -0.032
+          ]
+        },
+        "head_top": {
+          "bone": "HeadTop",
+          "rest": [
+            0.0,
+            1.78,
+            0.02
+          ]
+        },
+        "muzzle": {
+          "bone": "Muzzle",
+          "rest": [
+            -0.488,
+            0.785,
+            0.925
+          ]
+        }
+      },
+      "texture_px": 1024,
+      "tris": 5625,
+      "walk_speed": 0.683
+    },
+    "przemo": {
+      "anims": {
+        "attack": {
+          "events": {
+            "hit": 0.297
+          },
+          "len": 0.7,
+          "loop": false
+        },
+        "block": {
+          "events": {
+            "impact": 0.072
+          },
+          "len": 0.5,
+          "loop": false
+        },
+        "dodge": {
+          "events": {
+            "evade": 0.18
+          },
+          "len": 0.533,
+          "loop": false
+        },
+        "drone": {
+          "events": {
+            "launch": 0.378
+          },
+          "len": 0.933,
+          "loop": false
+        },
+        "hit": {
+          "events": {
+            "impact": 0.06
+          },
+          "len": 0.5,
+          "loop": false
+        },
+        "idle": {
+          "events": {},
+          "len": 2.367,
+          "loop": true
+        },
+        "ko": {
+          "events": {
+            "ground": 0.72,
+            "impact": 0.072
+          },
+          "len": 1.3,
+          "loop": false
+        },
+        "victory": {
+          "events": {},
+          "len": 1.2,
+          "loop": true
+        },
+        "walk": {
+          "events": {},
+          "len": 0.933,
+          "loop": true
+        }
+      },
+      "bones": 23,
+      "bytes": 679676,
+      "file": "przemo.glb",
+      "height": 1.84,
+      "meshes": [
+        "body"
+      ],
+      "points": {
+        "hand_l": {
+          "bone": "LeftHand",
+          "rest": [
+            0.364,
+            1.031,
+            -0.016
+          ]
+        },
+        "hand_r": {
+          "bone": "RightHand",
+          "rest": [
+            -0.538,
+            1.019,
+            -0.021
+          ]
+        },
+        "head_top": {
+          "bone": "HeadTop",
+          "rest": [
+            0.0,
+            1.84,
+            0.072
+          ]
+        },
+        "muzzle": {
+          "bone": "Muzzle",
+          "rest": [
+            -0.565,
+            0.784,
+            0.055
+          ]
+        }
+      },
+      "texture_px": 1024,
+      "tris": 5642,
+      "walk_speed": 0.903
+    },
+    "truchel": {
+      "anims": {
+        "attack": {
+          "events": {
+            "flask_back": 0.76,
+            "hit": 0.399,
+            "release": 0.399
+          },
+          "len": 0.933,
+          "loop": false
+        },
+        "block": {
+          "events": {
+            "impact": 0.076
+          },
+          "len": 0.5,
+          "loop": false
+        },
+        "dodge": {
+          "events": {
+            "evade": 0.19
+          },
+          "len": 0.567,
+          "loop": false
+        },
+        "hit": {
+          "events": {
+            "impact": 0.06
+          },
+          "len": 0.5,
+          "loop": false
+        },
+        "idle": {
+          "events": {},
+          "len": 2.5,
+          "loop": true
+        },
+        "ko": {
+          "events": {
+            "ground": 0.76,
+            "impact": 0.076
+          },
+          "len": 1.367,
+          "loop": false
+        },
+        "teleport": {
+          "events": {
+            "vanish": 0.475
+          },
+          "len": 0.733,
+          "loop": false
+        },
+        "victory": {
+          "events": {},
+          "len": 1.267,
+          "loop": true
+        },
+        "walk": {
+          "events": {},
+          "len": 0.967,
+          "loop": true
+        }
+      },
+      "bones": 23,
+      "bytes": 733268,
+      "file": "truchel.glb",
+      "height": 1.66,
+      "meshes": [
+        "body",
+        "prop_flask"
+      ],
+      "points": {
+        "hand_l": {
+          "bone": "LeftHand",
+          "rest": [
+            0.466,
+            0.862,
+            0.008
+          ]
+        },
+        "hand_r": {
+          "bone": "RightHand",
+          "rest": [
+            -0.499,
+            0.869,
+            -0.012
+          ]
+        },
+        "head_top": {
+          "bone": "HeadTop",
+          "rest": [
+            0.0,
+            1.66,
+            0.15
+          ]
+        },
+        "muzzle": {
+          "bone": "Muzzle",
+          "rest": [
+            -0.525,
+            0.813,
+            0.152
+          ]
+        }
+      },
+      "texture_px": 1024,
+      "tris": 5714,
+      "walk_speed": 0.798
+    },
+    "wiatrak": {
+      "anims": {
+        "attack": {
+          "events": {
+            "hit": 0.5
+          },
+          "len": 1.167,
+          "loop": false
+        },
+        "block": {
+          "events": {
+            "impact": 0.08
+          },
+          "len": 0.533,
+          "loop": false
+        },
+        "dodge": {
+          "events": {
+            "evade": 0.2
+          },
+          "len": 0.567,
+          "loop": false
+        },
+        "hit": {
+          "events": {
+            "impact": 0.06
+          },
+          "len": 0.533,
+          "loop": false
+        },
+        "idle": {
+          "events": {},
+          "len": 2.633,
+          "loop": true
+        },
+        "ko": {
+          "events": {
+            "ground": 0.8,
+            "impact": 0.08
+          },
+          "len": 1.433,
+          "loop": false
+        },
+        "victory": {
+          "events": {},
+          "len": 1.333,
+          "loop": true
+        },
+        "walk": {
+          "events": {},
+          "len": 1.033,
+          "loop": true
+        }
+      },
+      "bones": 23,
+      "bytes": 717732,
+      "file": "wiatrak.glb",
+      "height": 1.8,
+      "meshes": [
+        "body"
+      ],
+      "points": {
+        "hand_l": {
+          "bone": "LeftHand",
+          "rest": [
+            0.428,
+            0.948,
+            -0.047
+          ]
+        },
+        "hand_r": {
+          "bone": "RightHand",
+          "rest": [
+            -0.414,
+            0.951,
+            -0.053
+          ]
+        },
+        "head_top": {
+          "bone": "HeadTop",
+          "rest": [
+            0.0,
+            1.8,
+            -0.049
+          ]
+        },
+        "muzzle": {
+          "bone": "Muzzle",
+          "rest": [
+            -0.435,
+            0.485,
+            0.818
+          ]
+        }
+      },
+      "texture_px": 1024,
+      "tris": 5598,
+      "walk_speed": 0.792
+    },
+    "zyleta": {
+      "anims": {
+        "attack": {
+          "events": {
+            "hit": 0.332
+          },
+          "len": 0.767,
+          "loop": false
+        },
+        "block": {
+          "events": {
+            "impact": 0.068
+          },
+          "len": 0.467,
+          "loop": false
+        },
+        "dodge": {
+          "events": {
+            "evade": 0.17
+          },
+          "len": 0.5,
+          "loop": false
+        },
+        "hit": {
+          "events": {
+            "impact": 0.06
+          },
+          "len": 0.467,
+          "loop": false
+        },
+        "idle": {
+          "events": {},
+          "len": 2.233,
+          "loop": true
+        },
+        "ko": {
+          "events": {
+            "ground": 0.68,
+            "impact": 0.068
+          },
+          "len": 1.233,
+          "loop": false
+        },
+        "victory": {
+          "events": {},
+          "len": 1.133,
+          "loop": true
+        },
+        "walk": {
+          "events": {},
+          "len": 0.9,
+          "loop": true
+        }
+      },
+      "bones": 23,
+      "bytes": 744320,
+      "file": "zyleta.glb",
+      "height": 1.7,
+      "meshes": [
+        "body"
+      ],
+      "points": {
+        "hand_l": {
+          "bone": "LeftHand",
+          "rest": [
+            0.4,
+            0.89,
+            -0.003
+          ]
+        },
+        "hand_r": {
+          "bone": "RightHand",
+          "rest": [
+            -0.387,
+            0.892,
+            0.003
+          ]
+        },
+        "head_top": {
+          "bone": "HeadTop",
+          "rest": [
+            0.0,
+            1.7,
+            -0.05
+          ]
+        },
+        "muzzle": {
+          "bone": "Muzzle",
+          "rest": [
+            -0.415,
+            -0.053,
+            0.174
+          ]
+        }
+      },
+      "texture_px": 1024,
+      "tris": 5642,
+      "walk_speed": 0.886
+    }
+  },
+  "forward": "+Z",
+  "fps": 30,
+  "note": "Modele 3D malowane (Hunyuan3D -> remesh/decymacja -> bake tekstury 1024 + filtr olejny). Przód = +Z. Stopy w (0,0,0).",
+  "props": {
+    "dron": {
+      "file": "dron.glb",
+      "rotors": [
+        "rotor_0",
+        "rotor_1",
+        "rotor_2",
+        "rotor_3"
+      ]
+    },
+    "fiolka": {
+      "file": "fiolka.glb"
+    }
+  },
+  "unit": "m",
+  "version": 1
+}

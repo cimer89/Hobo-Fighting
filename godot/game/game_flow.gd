@@ -15,6 +15,8 @@ signal anim_event(k: String)      # do zrzutów ekranu w trakcie odtwarzania
 const WHEEL_ENABLED := false
 const TOP_RES := 200.0           # górny pasek (z safe area)
 const BOTTOM_RES := 500.0        # dolny panel pod kciuk (z safe area)
+## Plansza 3D (rynek toon, ui/three/) – false = stary widok 2D (zapas). # 3D
+static var USE_3D := true   # 3D
 
 ## Konfiguracja dla testów automatycznych (dev_autoplay / dev_screens): {n, teams, human:[...], robot, speed, seed}
 static var auto_cfg := {}
@@ -303,12 +305,12 @@ func _build_battle() -> void:
 	if board:
 		board.queue_free()
 	units.clear(); sheep.clear(); drones.clear(); vis_puddles.clear()
-	board = BoardView.new()
+	board = Board3D.new() if USE_3D else BoardView.new()   # 3D
 	world.add_child(board)
 	fly = Node2D.new()
 	fly.name = "Fly"
 	board.add_child(fly)
-	fxl = FxLayer.new()
+	fxl = Fx3D.new() if USE_3D else FxLayer.new()   # 3D
 	fxl.board = board
 	fxl.name = "Fx"
 	board.add_child(fxl)
@@ -334,7 +336,7 @@ func _nm(id) -> String:
 	return Eng.short_name(p.ch) if p else str(id)
 
 func _spawn_unit(p) -> UnitView:
-	var u := UnitView.new()
+	var u: UnitView = Unit3D.new() if USE_3D else UnitView.new()   # 3D
 	u.setup(p.id, p.ch, Eng.color(p.ch), _ring_of(p), board.s * 0.95, _tag_of(p))
 	u.hex = Eng.hx(p.pos)
 	u.position = board.pos_of(u.hex)
@@ -552,11 +554,16 @@ func _plan_panel(p, plan: Array, ph: int, act: String, acts: Array, complete: bo
 	for a in acts:
 		var b := HoboTheme.button(a.label, "normal", 96 if acts.size() < 4 else 88, 28 if acts.size() < 4 else 17)   # PLANSZA-LAYOUT
 		HoboTheme.color_button(b, Eng.color(p.ch), a.t == act)
+		WorldUiIcons.decorate(b, WorldUiIcons.for_action(a), 40 if acts.size() < 4 else 34)   # 3D: ikona akcji (ElevenLabs)
 		b.disabled = a.disabled
 		b.pressed.connect(_pick.bind(["act", a.t]))
 		btns.append(b)
 	hud.bottom_row(btns, acts.size())   # PLANSZA-LAYOUT: 4 akcje (Pasterz) w jednym rzędzie – panel nie zachodzi na planszę
 	var ok := HoboTheme.button("ZATWIERDŹ PLAN", "go", 96, 34)
+	if USE_3D:   # 3D: ikona zatwierdzenia przy napisie
+		WorldUiIcons.decorate(ok, WorldUiIcons.tex("ik_zatwierdz"), 52)   # 3D
+		ok.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER   # 3D
+		ok.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT   # 3D
 	ok.disabled = not complete
 	ok.pressed.connect(_pick.bind("ok"))
 	hud.bottom_add(ok)
@@ -944,6 +951,8 @@ func _anim_attack(e: Dictionary, u: UnitView) -> void:
 		face_to = board.pos_of(cells[0])   # u Wiatraka pierwsze pole wachlarza = środek
 	_log(_nm(e.id) + (" atakuje (+1 DMG)" if e.get("bd", false) else " atakuje"))
 	Sfx.play(ATK_SFX.get(u.ch, "swing"))
+	if not fast and u.ch != "Owca" and rng.randf() < 0.3:   # 3D: okrzyk postaci przy ~30% ataków
+		Sfx.voice("okrzyk_" + str(Eng.CH_KEY.get(u.ch, "")), 0.8)   # 3D
 	fxl.src = u.position   # ANIM: sprawca (kierunek odrzutu)
 	await u.attack(face_to)   # ANIM: zapowiedź → cios (zwraca w chwili ciosu)
 	var col := Eng.color(u.ch)
@@ -1073,7 +1082,7 @@ func fog_visible_ids(viewer: String) -> Array:
 func _ensure_sheep(id: String, h: Array) -> UnitView:
 	var sv: UnitView = sheep.get(id)
 	if sv == null:
-		sv = UnitView.new()
+		sv = Unit3D.new() if USE_3D else UnitView.new()   # 3D
 		var p = m.player(id)
 		sv.setup(id + "_owca", "Owca", Color.WHITE, _ring_of(p) if p else Color.WHITE, board.s * 0.95)
 		board.units.add_child(sv)
@@ -1249,6 +1258,7 @@ func _end_screen() -> void:
 	hud.show_banner(txt.to_upper(), HoboTheme.GOLD, 1.2)
 	Sfx.play("win")
 	Sfx.play("sfx_tlum_hura", 0.7)   # ANIM: wygrana
+	Sfx.music("wygrana" if _local_won(w) else "przegrana")   # 3D: muzyka końca partii
 	board.on_game_end()   # GAG-HOOK: barman z tacą, śpiący klaszcze
 	var win_ch := ""
 	for p in m.alive_players():
@@ -1278,6 +1288,14 @@ func _end_screen() -> void:
 		_reload()
 	elif v == "menu" or net:
 		_reload()
+
+## Czy wygrał gracz z tego telefonu (człowiek lokalny) – wybór muzyki końca. # 3D
+func _local_won(w: Dictionary) -> bool:   # 3D
+	for p in m.players:   # 3D
+		var mine: bool = not p.is_bot and (net == null or net.is_local(p.id))   # 3D
+		if mine and ((w.has("id") and w.id == p.id) or (w.has("team") and p.team == w.team)):   # 3D
+			return true   # 3D
+	return false   # 3D
 
 func _go_menu() -> void:
 	_reload()

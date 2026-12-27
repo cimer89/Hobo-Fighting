@@ -1,0 +1,12 @@
+{
+  "avg_frame_ms": 37.43,
+  "chars_visible": 4,
+  "draw_calls": 14.0,
+  "frames": 107,
+  "note": "xvfb/llvmpipe (CPU) – wartości względne",
+  "primitives": 23474,
+  "process_ms": 41.2,
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "video_mem_mb": 24.0,
+  "worst_frame_ms": 48.34
+}

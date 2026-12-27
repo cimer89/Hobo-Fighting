@@ -1,0 +1,75 @@
+{
+ "anims": {
+  "idle": {
+   "len": 3.25,
+   "loop": true,
+   "events": {}
+  },
+  "walk": {
+   "len": 1.125,
+   "loop": true,
+   "events": {}
+  },
+  "attack": {
+   "len": 1.0,
+   "loop": false,
+   "events": {
+    "hit": 0.413
+   }
+  },
+  "hit": {
+   "len": 0.625,
+   "loop": false,
+   "events": {
+    "impact": 0.06
+   }
+  },
+  "ko": {
+   "len": 1.75,
+   "loop": false,
+   "events": {
+    "impact": 0.1,
+    "ground": 1.0
+   }
+  },
+  "dodge": {
+   "len": 0.688,
+   "loop": false,
+   "events": {
+    "evade": 0.25
+   }
+  },
+  "block": {
+   "len": 0.625,
+   "loop": false,
+   "events": {
+    "impact": 0.1
+   }
+  },
+  "victory": {
+   "len": 1.625,
+   "loop": true,
+   "events": {}
+  },
+  "charge": {
+   "len": 0.63,
+   "loop": true,
+   "events": {}
+  },
+  "jump": {
+   "len": 1.5,
+   "loop": false,
+   "events": {
+    "takeoff": 0.45,
+    "land": 1.0
+   }
+  }
+ },
+ "walk_speed": 0.813,
+ "charge_speed": 2.918,
+ "file": "byku.glb",
+ "bytes": 817372,
+ "tris": 5810,
+ "bones": 23,
+ "height": 1.961
+}

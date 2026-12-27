@@ -1,0 +1,14 @@
+{
+ "kto": "wiatrak",
+ "tris_body": 5622,
+ "H": 1.8,
+ "props": [
+  "prop_wiatrak"
+ ],
+ "tris_prop": 252,
+ "two_hand_local": [
+  0,
+  0,
+  0.42
+ ]
+}

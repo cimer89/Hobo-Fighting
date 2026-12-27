@@ -1,0 +1,61 @@
+{
+ "anims": {
+  "idle": {
+   "len": 2.21,
+   "loop": true,
+   "events": {}
+  },
+  "walk": {
+   "len": 0.85,
+   "loop": true,
+   "events": {}
+  },
+  "attack": {
+   "len": 0.722,
+   "loop": false,
+   "events": {
+    "hit": 0.332
+   }
+  },
+  "hit": {
+   "len": 0.425,
+   "loop": false,
+   "events": {
+    "impact": 0.06
+   }
+  },
+  "ko": {
+   "len": 1.19,
+   "loop": false,
+   "events": {
+    "impact": 0.068,
+    "ground": 0.68
+   }
+  },
+  "dodge": {
+   "len": 0.468,
+   "loop": false,
+   "events": {
+    "evade": 0.17
+   }
+  },
+  "block": {
+   "len": 0.425,
+   "loop": false,
+   "events": {
+    "impact": 0.068
+   }
+  },
+  "victory": {
+   "len": 1.105,
+   "loop": true,
+   "events": {}
+  }
+ },
+ "walk_speed": 0.886,
+ "file": "zyleta.glb",
+ "bytes": 744320,
+ "tris": 5642,
+ "bones": 23,
+ "height": 2.591
+}

@@ -1,0 +1,61 @@
+{
+ "anims": {
+  "idle": {
+   "len": 2.73,
+   "loop": true,
+   "events": {}
+  },
+  "walk": {
+   "len": 1.05,
+   "loop": true,
+   "events": {}
+  },
+  "attack": {
+   "len": 0.997,
+   "loop": false,
+   "events": {
+    "hit": 0.42
+   }
+  },
+  "hit": {
+   "len": 0.525,
+   "loop": false,
+   "events": {
+    "impact": 0.06
+   }
+  },
+  "ko": {
+   "len": 1.47,
+   "loop": false,
+   "events": {
+    "impact": 0.084,
+    "ground": 0.84
+   }
+  },
+  "dodge": {
+   "len": 0.578,
+   "loop": false,
+   "events": {
+    "evade": 0.21
+   }
+  },
+  "block": {
+   "len": 0.525,
+   "loop": false,
+   "events": {
+    "impact": 0.084
+   }
+  },
+  "victory": {
+   "len": 1.365,
+   "loop": true,
+   "events": {}
+  }
+ },
+ "walk_speed": 0.799,
+ "file": "dlugi.glb",
+ "bytes": 742592,
+ "tris": 5475,
+ "bones": 23,
+ "height": 2.517
+}

@@ -1,0 +1,14 @@
+{
+ "kto": "zyleta",
+ "tris_body": 5684,
+ "H": 1.7,
+ "props": [
+  "prop_zyleta"
+ ],
+ "tris_prop": 184,
+ "two_hand_local": [
+  0,
+  -0.4,
+  0.12
+ ]
+}

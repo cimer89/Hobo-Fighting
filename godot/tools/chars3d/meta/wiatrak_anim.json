@@ -1,0 +1,61 @@
+{
+ "anims": {
+  "idle": {
+   "len": 2.6,
+   "loop": true,
+   "events": {}
+  },
+  "walk": {
+   "len": 1.0,
+   "loop": true,
+   "events": {}
+  },
+  "attack": {
+   "len": 1.15,
+   "loop": false,
+   "events": {
+    "hit": 0.5
+   }
+  },
+  "hit": {
+   "len": 0.5,
+   "loop": false,
+   "events": {
+    "impact": 0.06
+   }
+  },
+  "ko": {
+   "len": 1.4,
+   "loop": false,
+   "events": {
+    "impact": 0.08,
+    "ground": 0.8
+   }
+  },
+  "dodge": {
+   "len": 0.55,
+   "loop": false,
+   "events": {
+    "evade": 0.2
+   }
+  },
+  "block": {
+   "len": 0.5,
+   "loop": false,
+   "events": {
+    "impact": 0.08
+   }
+  },
+  "victory": {
+   "len": 1.3,
+   "loop": true,
+   "events": {}
+  }
+ },
+ "walk_speed": 0.792,
+ "file": "wiatrak.glb",
+ "bytes": 717732,
+ "tris": 5598,
+ "bones": 23,
+ "height": 2.433
+}
