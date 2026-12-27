@@ -42,11 +42,17 @@ static func _spacer(v: Control, h := 0.0) -> Control:
 	v.add_child(s)
 	return s
 
+## Ilustracje postaci (styl 6 – jedyne aktualne): bgart.jpg (pełna ilustracja), cha.jpg (kafelek/portret).
+## Stare art.webp / avatar.jpg usunięte z projektu.
+static func _ck(ch: String) -> String:
+	var k: String = Eng.CH_KEY.get(ch, "byku")
+	return "pasterz" if k == "owca" else k
+
 static func art(ch: String) -> Texture2D:
-	return load("res://assets/chars/%s/art.webp" % Eng.CH_KEY.get(ch, "byku"))
+	return load("res://assets/chars/%s/bgart.jpg" % _ck(ch))
 
 static func avatar(ch: String) -> Texture2D:
-	return load("res://assets/chars/%s/avatar.jpg" % Eng.CH_KEY.get(ch, "byku"))
+	return load("res://assets/chars/%s/cha.jpg" % _ck(ch))
 
 static func _tex_rect(t: Texture2D, sz: Vector2, cover := true) -> TextureRect:
 	var r := TextureRect.new()
@@ -251,12 +257,10 @@ const ACTIONS_INFO := {
 }
 
 static func bgart(ch: String) -> Texture2D:
-	var p := "res://assets/chars/%s/bgart.jpg" % Eng.CH_KEY.get(ch, "byku")
-	return load(p) if ResourceLoader.exists(p) else art(ch)
+	return art(ch)
 
 static func tile_art(ch: String) -> Texture2D:
-	var p := "res://assets/chars/%s/cha.jpg" % Eng.CH_KEY.get(ch, "byku")
-	return load(p) if ResourceLoader.exists(p) else avatar(ch)
+	return avatar(ch)
 
 ## pnum: numer gracza (znacznik P1/P2 na kafelku i „GRACZ N”); 0 = bez numeru (online).
 static func select(pick: Callable, header: String, sel: String, taken: Array, team: String, pnum := 0) -> Control:
@@ -529,7 +533,7 @@ static func handover(pick: Callable, who: String, ch: String, what: String, col:
 	_spacer(v, 20)
 	if ch != "":
 		var av := _Circle.new()
-		av.tex = art(ch); av.ring = col
+		av.tex = avatar(ch); av.ring = col
 		av.custom_minimum_size = Vector2(300, 300)
 		av.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		v.add_child(av)
@@ -720,7 +724,14 @@ static func end_screen(pick: Callable, winner_txt: String, win_ch: String, rows:
 	var v := _column(r, HoboTheme.SAFE_TOP + 20, 12)
 	v.add_child(HoboTheme.title("KONIEC GRY", 60, HoboTheme.INK))
 	if win_ch != "":
-		v.add_child(_tex_rect(art(win_ch), Vector2(0, 330), false))
+		# ilustracja zwycięzcy: kadr z górnej części (twarz), proporcje ramki ~648×460
+		var full := art(win_ch)
+		var at := AtlasTexture.new()
+		at.atlas = full
+		var rw := float(full.get_width())
+		var rh := minf(float(full.get_height()), rw * 460.0 / 648.0)
+		at.region = Rect2(0, float(full.get_height()) * 0.03, rw, rh)
+		v.add_child(_tex_rect(at, Vector2(0, 460), true))
 	# długi napis zwycięzcy: zawijanie i mniejsza czcionka – nie wychodzi poza ekran
 	var wt := winner_txt.to_upper() + "!"
 	var wl := HoboTheme.title(wt, 50 if wt.length() <= 20 else (40 if wt.length() <= 30 else 34))

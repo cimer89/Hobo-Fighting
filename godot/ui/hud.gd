@@ -126,7 +126,7 @@ func build_portraits(players: Array, ring_of: Callable) -> void:
 		box.add_theme_constant_override("separation", 2)
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var av := _Avatar.new()
-		av.tex = load("res://assets/chars/%s/avatar.jpg" % Eng.CH_KEY.get(p.ch, "byku"))
+		av.tex = Screens.avatar(p.ch)
 		av.ring = ring_of.call(p)
 		av.custom_minimum_size = Vector2(60, 60)
 		box.add_child(av)
