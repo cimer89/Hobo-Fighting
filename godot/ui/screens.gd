@@ -66,201 +66,164 @@ static func _btn2(text: String, sub: String, kind: String, h: int) -> Button:
 	b.clip_text = false
 	return b
 
-# ——— menu (od nowa: grafika tytułowa, logo BLIND INSTINCT rysowane w Godot, kroki jak w wersji przeglądarkowej) ———
-const KEYART := "res://assets/ui/gen/tla/menu_keyart.webp"
-const MENU_STEPS := ["Krok 1 z 3 · Wybierz tryb gry", "Krok 2 z 3 · Rodzaj walki", "Krok 3 z 3 · Jak gracie?"]
-
-## Tło z grafiką: KEEP_ASPECT_COVERED + przyciemnienie dołu (pod przyciski) i lekko góry (pod logo).
-static func _keyart_bg(r: Control, dark := 0.0) -> void:
-	var t := TextureRect.new()
-	t.texture = load(KEYART)
-	t.set_anchors_preset(Control.PRESET_FULL_RECT)
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	r.add_child(t)
-	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.2, 0.42, 0.62, 1.0])
-	g.colors = PackedColorArray([Color(0.05, 0.03, 0.02, 0.55 + dark * 0.4), Color(0, 0, 0, 0.0 + dark * 0.5), Color(0, 0, 0, 0.05 + dark * 0.5),
-		Color(0.06, 0.04, 0.02, 0.72 + dark * 0.2), Color(0.06, 0.04, 0.02, 0.94)])
-	var gt := GradientTexture2D.new()
-	gt.gradient = g
-	gt.fill_from = Vector2(0, 0)
-	gt.fill_to = Vector2(0, 1)
-	gt.width = 4
-	gt.height = 256
-	var ov := TextureRect.new()
-	ov.texture = gt
-	ov.set_anchors_preset(Control.PRESET_FULL_RECT)
-	ov.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ov.stretch_mode = TextureRect.STRETCH_SCALE
-	ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	r.add_child(ov)
-
-## Duży przycisk menu: ikona, tytuł i podpis (cel dotykowy ≥ 110 px).
-static func _menu_btn(title_txt: String, sub: String, val, pick: Callable, kind := "normal", icon := "") -> Button:
-	var b := HoboTheme.button("", kind, 118, 30)
-	b.clip_text = false
+# ——— menu: nowoczesna oprawa (ui/modern_theme.gd), kroki jak w wersji przeglądarkowej ———
+## Pasek górny menu: ← Wróć (ikona, lewy róg), wskaźnik kroków, dźwięk (ikona, prawy róg).
+static func _modern_top(r: Control, pick: Callable, back: bool, step: int, total: int, muted: bool) -> void:
 	var h := HBoxContainer.new()
-	h.set_anchors_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 22; h.offset_right = -18; h.offset_top = 6; h.offset_bottom = -10
-	h.add_theme_constant_override("separation", 16)
+	h.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	h.offset_left = 24; h.offset_right = -24
+	h.offset_top = HoboTheme.SAFE_TOP - 50; h.offset_bottom = HoboTheme.SAFE_TOP + 38
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if icon != "":
-		var ic := _tex_rect(WorldUiIcons.tex(icon), Vector2(78, 78), false)
-		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		h.add_child(ic)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 0)
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ink := Color("2a1606") if kind == "go" else HoboTheme.INK
-	var tl := HoboTheme.label(title_txt, 34, ink, HORIZONTAL_ALIGNMENT_LEFT, true)
-	tl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	v.add_child(tl)
-	if sub != "":
-		v.add_child(HoboTheme.label(sub, 19, Color(ink, 0.8), HORIZONTAL_ALIGNMENT_LEFT))
-	h.add_child(v)
-	b.add_child(h)
-	b.pressed.connect(pick.bind(val))
-	return b
+	if back:
+		h.add_child(ModernTheme.icon_button("back", pick, "back"))
+	else:
+		var sp0 := Control.new(); sp0.custom_minimum_size = Vector2(88, 88); sp0.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(sp0)
+	var stp := ModernTheme.Steps.new()
+	stp.step = step; stp.total = total
+	stp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if step <= 0:
+		stp.total = 0   # bez wskaźnika kroków (ekran Gracze), ale zachowuje miejsce
+	h.add_child(stp)
+	h.add_child(ModernTheme.icon_button("sound", pick, "sound", muted))
+	r.add_child(h)
 
-## st: {step: 1..3, fog, teams, muted}
+## st: {step: 1..3, fog, teams, muted, dir: 1 dalej / −1 wstecz}
 static func menu(pick: Callable, st := {}) -> Control:
 	var step := int(st.get("step", 1))
-	var r := _root(Color("140c06"))
-	_keyart_bg(r)
-	var logo := _Logo.new()
+	var dir := int(st.get("dir", 0))
+	var r := _root(ModernTheme.BG)
+	ModernTheme.background(r)
+	var logo := ModernTheme.Logo.new()
 	logo.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	logo.offset_top = HoboTheme.SAFE_TOP - 10
-	logo.offset_bottom = HoboTheme.SAFE_TOP + 330
+	logo.offset_top = HoboTheme.SAFE_TOP + 30
+	logo.offset_bottom = HoboTheme.SAFE_TOP + 420
 	r.add_child(logo)
+	_modern_top(r, pick, step > 1, step, 3, bool(st.get("muted", false)))
 	var m := MarginContainer.new()
 	m.set_anchors_preset(Control.PRESET_FULL_RECT)
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	m.add_theme_constant_override("margin_left", 34)
-	m.add_theme_constant_override("margin_right", 34)
-	m.add_theme_constant_override("margin_top", HoboTheme.SAFE_TOP + 340)
-	m.add_theme_constant_override("margin_bottom", HoboTheme.SAFE_BOTTOM + 10)
+	m.add_theme_constant_override("margin_left", 32)
+	m.add_theme_constant_override("margin_right", 32)
+	m.add_theme_constant_override("margin_top", HoboTheme.SAFE_TOP + 430)
+	m.add_theme_constant_override("margin_bottom", HoboTheme.SAFE_BOTTOM)
 	r.add_child(m)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.add_child(v)
 	_spacer(v)
+	var items := []
 	var crumbs := []
 	if step >= 2:
-		crumbs.append("Mgła" if st.get("fog", false) else "Klasyczny")
+		crumbs.append("MGŁA" if st.get("fog", false) else "KLASYCZNY")
 	if step >= 3:
-		crumbs.append("2 na 2" if st.get("teams", false) else "Każdy na każdego")
+		crumbs.append("2 NA 2" if st.get("teams", false) else "KAŻDY NA KAŻDEGO")
 	if not crumbs.is_empty():
-		var cl := HoboTheme.label(" · ".join(crumbs), 22, HoboTheme.GOLD)
-		v.add_child(cl)
-	var sl := HoboTheme.label(MENU_STEPS[step - 1], 26, HoboTheme.INK)
-	sl.add_theme_constant_override("outline_size", 8)
-	v.add_child(sl)
+		items.append(ModernTheme.label("  ·  ".join(crumbs), 18, ModernTheme.ACCENT, true))
+	items.append(ModernTheme.label(["Wybierz tryb gry", "Rodzaj walki", "Jak gracie?"][step - 1], 36, ModernTheme.TEXT, true))
 	match step:
 		1:
-			v.add_child(_menu_btn("KLASYCZNY", "Plan 2–3 faz w tajemnicy, wszyscy widzą wszystkich.", "classic", pick, "go", "ik_tryb_klasyczny"))
-			v.add_child(_menu_btn("MGŁA", "Po rozstawieniu nikt nikogo nie widzi – ujawnia dopiero atak.", "fog", pick, "normal", "ik_tryb_mgla"))
+			items.append(ModernTheme.card("Klasyczny", "Plan 2–3 faz w tajemnicy, wszyscy widzą wszystkich.", "ik_tryb_klasyczny", true, pick, "classic"))
+			items.append(ModernTheme.card("Mgła", "Po rozstawieniu nikt nikogo nie widzi – ujawnia dopiero atak.", "ik_tryb_mgla", false, pick, "fog"))
+			var jb := ModernTheme.pill_button("Mam kod pokoju – dołącz", pick, "join")   # NET
+			items.append(jb)
 		2:
-			v.add_child(_menu_btn("Każdy na każdego", "2–4 graczy. Wygrywa ostatni na polu.", "ffa", pick, "go", "ik_atak"))
-			v.add_child(_menu_btn("2 na 2", "Dwie drużyny po dwóch. Ataki nie ranią sojusznika.", "teams", pick, "normal", "ik_zwyciestwo_kufel"))
+			items.append(ModernTheme.card("Każdy na każdego", "2–4 graczy. Wygrywa ostatni na polu.", "ik_atak", true, pick, "ffa"))
+			items.append(ModernTheme.card("2 na 2", "Dwie drużyny. Ataki nie ranią sojusznika.", "ik_zwyciestwo_kufel", false, pick, "teams"))
 		3:
-			v.add_child(_menu_btn("Jeden telefon", "Przekazujemy telefon – każdy planuje w tajemnicy.", "hot", pick, "go", "ik_przekaz_telefon"))
-			v.add_child(_menu_btn("Z botem", "Ty kontra komputer.", "bot", pick, "normal", "ik_szarza"))
+			items.append(ModernTheme.card("Jeden telefon", "Przekazujecie telefon – każdy planuje w tajemnicy.", "ik_przekaz_telefon", true, pick, "hot"))
+			items.append(ModernTheme.card("Z botem", "Ty kontra komputer.", "ik_szarza", false, pick, "bot"))
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 12)
-			var b1 := _btn2("Online – załóż pokój", "", "normal", 96)
-			b1.add_theme_font_size_override("font_size", 24)
+			var b1 := ModernTheme.pill_button("Online – załóż pokój", pick, "online")   # NET: ui/online_screens.gd
 			b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b1.pressed.connect(pick.bind("online"))   # NET: ui/online_screens.gd
 			row.add_child(b1)
-			var b2 := _btn2("Dołącz kodem", "", "normal", 96)
-			b2.add_theme_font_size_override("font_size", 24)
-			b2.custom_minimum_size.x = 230
-			b2.pressed.connect(pick.bind("join"))   # NET
+			var b2 := ModernTheme.pill_button("Dołącz kodem", pick, "join")   # NET
+			b2.custom_minimum_size.x = 240
 			row.add_child(b2)
-			v.add_child(row)
-	var nav := HBoxContainer.new()
-	nav.add_theme_constant_override("separation", 12)
-	if step > 1:
-		var back := HoboTheme.button("← Wróć", "ghost", 84, 26)
-		back.custom_minimum_size.x = 180
-		back.add_theme_color_override("font_color", HoboTheme.INK)
-		back.pressed.connect(pick.bind("back"))
-		nav.add_child(back)
-	else:
-		var jb := HoboTheme.button("Dołącz kodem", "ghost", 84, 24)
-		jb.custom_minimum_size.x = 230
-		jb.add_theme_color_override("font_color", HoboTheme.INK)
-		jb.pressed.connect(pick.bind("join"))   # NET
-		nav.add_child(jb)
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	nav.add_child(sp)
-	var snd := HoboTheme.button("Dźwięk: " + ("WYŁ" if st.get("muted", false) else "WŁ"), "ghost", 84, 24)
-	snd.custom_minimum_size.x = 210
-	snd.add_theme_color_override("font_color", HoboTheme.INK)
-	snd.pressed.connect(pick.bind("sound"))
-	nav.add_child(snd)
-	v.add_child(nav)
+			items.append(row)
+	for c in items:
+		v.add_child(c)
+	ModernTheme.enter(items, dir)
 	return r
 
-# ——— gracze (krok 4: liczba graczy, człowiek / bot) ———
+# ——— gracze (krok 4: liczba graczy, człowiek / bot) – nowoczesna oprawa ———
 ## how: "hot" (jeden telefon) albo "bot" (z botem)
 static func setup(pick: Callable, n: int, teams: bool, human: Array, fog := false, how := "hot") -> Control:
-	var r := _root(Color("140c06"))
-	_keyart_bg(r, 0.85)
-	var v := _column(r, HoboTheme.SAFE_TOP + 30, 16)
-	v.add_child(HoboTheme.title("GRACZE", 72))
-	v.add_child(HoboTheme.label(("Mgła" if fog else "Klasyczny") + " · " + ("2 na 2" if teams else "Każdy na każdego") + " · " + ("jeden telefon" if how == "hot" else "z botem"), 24, HoboTheme.GOLD))
+	var r := _root(ModernTheme.BG)
+	ModernTheme.background(r)
+	r.add_child(ModernTheme._grad_rect([0.0, 1.0], [Color(ModernTheme.BG, 0.72), Color(ModernTheme.BG, 0.92)]))
+	_modern_top(r, pick, true, 0, 3, Sfx.I != null and Sfx.I.muted)
+	var m := MarginContainer.new()
+	m.set_anchors_preset(Control.PRESET_FULL_RECT)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.add_theme_constant_override("margin_left", 32)
+	m.add_theme_constant_override("margin_right", 32)
+	m.add_theme_constant_override("margin_top", HoboTheme.SAFE_TOP + 70)
+	m.add_theme_constant_override("margin_bottom", HoboTheme.SAFE_BOTTOM)
+	r.add_child(m)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 16)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.add_child(v)
+	var items := []
+	items.append(ModernTheme.label(("MGŁA" if fog else "KLASYCZNY") + "  ·  " + ("2 NA 2" if teams else "KAŻDY NA KAŻDEGO") + "  ·  " + ("JEDEN TELEFON" if how == "hot" else "Z BOTEM"), 18, ModernTheme.ACCENT, true))
+	items.append(ModernTheme.label("Gracze", 56, ModernTheme.TEXT, true))
 	if not teams:
-		v.add_child(HoboTheme.label("Ilu graczy gra na tym telefonie?" if how == "hot" else "Ilu przeciwników (boty)?", 28, HoboTheme.INK, HORIZONTAL_ALIGNMENT_LEFT))
+		items.append(ModernTheme.label("Ilu graczy gra na tym telefonie?" if how == "hot" else "Ilu przeciwników (boty)?", 24, ModernTheme.SUB))
+		var seg := PanelContainer.new()
+		var ssb := ModernTheme.sb(ModernTheme.GLASS, ModernTheme.EDGE, 44)
+		ssb.set_content_margin_all(6)
+		seg.add_theme_stylebox_override("panel", ssb)
 		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
 		for k in ([2, 3, 4] if how == "hot" else [1, 2, 3]):
 			var nn: int = k if how == "hot" else k + 1
-			var b := HoboTheme.button(str(k), "go" if nn == n else "normal", 100, 44)
+			var b := ModernTheme.pill_button(str(k), pick, ["n", nn], nn == n, 80)
+			if nn != n:
+				ModernTheme._style_button(b, Color(0, 0, 0, 0), Color(0, 0, 0, 0), 40)
+			b.add_theme_font_size_override("font_size", 32)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b.pressed.connect(pick.bind(["n", nn]))
 			row.add_child(b)
-		v.add_child(row)
+		seg.add_child(row)
+		items.append(seg)
 	else:
-		v.add_child(HoboTheme.label("2 na 2: czterech graczy, drużyny A (czerwona) i B (niebieska).", 24, HoboTheme.INK, HORIZONTAL_ALIGNMENT_LEFT))
-	v.add_child(HoboTheme.label("Kto gra? (dotknij, żeby zamienić człowieka na bota)", 22, HoboTheme.MUTE, HORIZONTAL_ALIGNMENT_LEFT))
+		items.append(ModernTheme.label("Czterech graczy: drużyna A (czerwona) i B (niebieska).", 24, ModernTheme.SUB))
+	items.append(ModernTheme.label("Dotknij przełącznika, żeby zamienić człowieka na bota.", 20, ModernTheme.SUB))
 	for i in n:
 		var team := ("A" if i % 2 == 0 else "B") if teams else ""
-		var p := HoboTheme.panel(HoboTheme.PANEL)
-		p.add_theme_stylebox_override("panel", HoboTheme.sb(Color(HoboTheme.PANEL, 0.92), HoboTheme.TEAM[team] if team != "" else HoboTheme.PANEL_EDGE, 18, 5, 0))
+		var p := PanelContainer.new()
+		var edge: Color = Color(HoboTheme.TEAM[team], 0.8) if team != "" else ModernTheme.EDGE
+		p.add_theme_stylebox_override("panel", ModernTheme.sb(ModernTheme.GLASS_HI, edge, 22, 2 if team != "" else 1))
+		p.custom_minimum_size = Vector2(0, 96)
 		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 14)
+		var num := ModernTheme.label(str(i + 1), 30, ModernTheme.ACCENT if team == "" else HoboTheme.TEAM[team], true, HORIZONTAL_ALIGNMENT_CENTER)
+		num.custom_minimum_size.x = 40
+		h.add_child(num)
 		var lv := VBoxContainer.new()
 		lv.add_theme_constant_override("separation", 0)
+		lv.alignment = BoxContainer.ALIGNMENT_CENTER
 		lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lv.add_child(HoboTheme.label("Gracz %d" % (i + 1), 32, HoboTheme.INK, HORIZONTAL_ALIGNMENT_LEFT, true))
-		if team != "":
-			lv.add_child(HoboTheme.label(HoboTheme.TEAM_NAME[team], 20, HoboTheme.TEAM[team], HORIZONTAL_ALIGNMENT_LEFT))
+		lv.add_child(ModernTheme.label("Gracz %d" % (i + 1), 28, ModernTheme.TEXT, true))
+		lv.add_child(ModernTheme.label(("Człowiek" if human[i] else "Bot") + (" · " + HoboTheme.TEAM_NAME[team] if team != "" else ""), 19, ModernTheme.SUB))
 		h.add_child(lv)
-		for hum in [true, false]:
-			var b := HoboTheme.button("CZŁOWIEK" if hum else "BOT", "go" if human[i] == hum else "normal", 84, 24)
-			b.custom_minimum_size.x = 170
-			b.pressed.connect(pick.bind(["human", i, hum]))
-			h.add_child(b)
+		var sw := ModernTheme.Switch.new()
+		sw.on = human[i]
+		sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sw.pressed.connect(pick.bind(["human", i, not human[i]]))
+		h.add_child(sw)
 		p.add_child(h)
-		v.add_child(p)
+		items.append(p)
+	for c in items:
+		v.add_child(c)
 	_spacer(v)
-	var nav := HBoxContainer.new()
-	var back := HoboTheme.button("← Wróć", "ghost", 100, 28)
-	back.custom_minimum_size.x = 200
-	back.add_theme_color_override("font_color", HoboTheme.INK)
-	back.pressed.connect(pick.bind("back"))
-	nav.add_child(back)
-	var go := HoboTheme.button("DALEJ: WYBÓR POSTACI", "go", 100, 28)
-	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	go.pressed.connect(pick.bind("next"))
-	nav.add_child(go)
-	v.add_child(nav)
+	var go := ModernTheme.pill_button("Dalej: wybór postaci", pick, "next", true, 104)
+	go.add_theme_font_size_override("font_size", 30)
+	v.add_child(go)
+	items.append(go)
+	ModernTheme.enter(items, 1)
 	return r
 
 # ——— wybór postaci (jak w wersji przeglądarkowej: pełnoekranowa ilustracja, odznaka, paski, siatka 8 kafelków) ———
@@ -795,74 +758,6 @@ static func end_screen(pick: Callable, winner_txt: String, win_ch: String, rows:
 	return r
 
 # ——— drobne kontrolki rysowane ———
-## Logo „BLIND INSTINCT” rysowane w Godot: czcionka tytułowa, gruby obrys, złoto + kość słoniowa, cień i mgła.
-## Wejście (raz na uruchomienie) wg 12 zasad: zapowiedź (uniesienie), opadanie z przyspieszeniem, zgniecenie przy
-## lądowaniu i odbicie, INSTINCT z opóźnieniem (nakładanie ruchów) i przestrzeleniem; potem żywy bezruch (oddech, mgła).
-class _Logo extends Control:
-	static var played := false
-	var t := 0.0
-	var _start := 0.0
-	func _init() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_start = 0.0 if not played else 10.0
-		played = true
-	func _process(d: float) -> void:
-		t += d
-		queue_redraw()
-	static func _bounce(k: float) -> float:
-		# 0..1: opadanie (ease-in), lądowanie, małe odbicie
-		if k < 0.55:
-			var a := k / 0.55
-			return -1.0 + a * a
-		var b := (k - 0.55) / 0.45
-		return -sin(b * PI) * 0.08 * (1.0 - b)
-	func _word(txt: String, fs: int, c: Vector2, fill: Color, sq: Vector2, alpha: float) -> void:
-		var f := HoboTheme.font_title
-		var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_set_transform(c, 0.0, sq)
-		var p := Vector2(-w / 2.0, fs * 0.36)
-		draw_string_outline(f, p + Vector2(0, fs * 0.08), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(fs * 0.2), Color(0.05, 0.03, 0.02, 0.6 * alpha))
-		draw_string_outline(f, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(fs * 0.16), Color(0.17, 0.1, 0.05, alpha))
-		draw_string(f, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(fill, alpha))
-		# górny połysk: jaśniejszy pas na literach (przycięty prostokątem przez drugi napis z modulacją)
-		draw_string(f, p + Vector2(0, -fs * 0.02), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, 0.12 * alpha))
-		draw_set_transform(Vector2.ZERO)
-	func _draw() -> void:
-		HoboTheme.fonts()
-		var tt := t + _start
-		var cx := size.x / 2.0
-		# mgła za logo – kilka miękkich kłębów, powolny dryf
-		for i in 7:
-			var ph := float(i) * 1.7
-			var mp := Vector2(cx + sin(tt * 0.25 + ph) * 160.0 + (i - 3) * 70.0, size.y * 0.55 + cos(tt * 0.31 + ph) * 30.0)
-			var rr := 90.0 + 30.0 * sin(ph * 2.0)
-			for k in 4:
-				draw_circle(mp, rr * (1.0 - k * 0.22), Color(0.85, 0.88, 1.0, 0.035 * clampf(tt - 0.6, 0.0, 1.0)))
-		var breath := 1.0 + 0.012 * sin(tt * 2.2)
-		# BLIND: zapowiedź (0–0,12 s uniesienie), opadanie, zgniecenie przy lądowaniu
-		var k1 := clampf((tt - 0.15) / 0.55, 0.0, 1.0)
-		var y1 := size.y * 0.32 + _bounce(k1) * 260.0
-		var sq1 := Vector2.ONE
-		if k1 >= 0.55 and k1 < 0.8:
-			var s := sin((k1 - 0.55) / 0.25 * PI)
-			sq1 = Vector2(1.0 + 0.16 * s, 1.0 - 0.2 * s)
-		elif k1 < 0.55:
-			sq1 = Vector2(1.0 - 0.08 * k1, 1.0 + 0.12 * k1)
-		_word("BLIND", 168, Vector2(cx, y1), HoboTheme.GOLD, sq1 * breath, clampf(k1 * 3.0, 0.0, 1.0))
-		# INSTINCT: z opóźnieniem, wyskok ze skali z przestrzeleniem
-		var k2 := clampf((tt - 0.5) / 0.45, 0.0, 1.0)
-		var sc := 1.0
-		if k2 < 1.0:
-			sc = lerpf(1.7, 1.0, k2) + sin(k2 * PI) * -0.12
-		_word("INSTINCT", 112, Vector2(cx, size.y * 0.32 + 128.0), Color("f4ead2"), Vector2(sc, sc) * breath, clampf(k2 * 2.5, 0.0, 1.0))
-		var k3 := clampf((tt - 0.95) / 0.4, 0.0, 1.0)
-		var sub := "Taktyczna bijatyka na rynku"
-		var fs := 26
-		var w := HoboTheme.font_bold.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var sp := Vector2(cx - w / 2.0, size.y * 0.32 + 216.0 + (1.0 - k3) * 14.0)
-		draw_string_outline(HoboTheme.font_bold, sp, sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, Color(0.08, 0.05, 0.03, 0.9 * k3))
-		draw_string(HoboTheme.font_bold, sp, sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(HoboTheme.INK, k3))
-
 ## Pełnoekranowa ilustracja postaci (cover wg punktu kadru) z przyciemnieniem góry i dołu; wejście: lekki najazd.
 class _BgArt extends Control:
 	static var _sh: GradientTexture2D

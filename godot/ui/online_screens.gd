@@ -231,19 +231,34 @@ static func _link(code: String) -> String:
 	return code
 
 # ——————————————————————————————— ekrany
+static func _modern_root(title: String, sub: String) -> Array:
+	var r := Screens._root(ModernTheme.BG)
+	ModernTheme.background(r)
+	r.add_child(ModernTheme._grad_rect([0.0, 1.0], [Color(ModernTheme.BG, 0.72), Color(ModernTheme.BG, 0.92)]))
+	var v := Screens._column(r, HoboTheme.SAFE_TOP + 70, 18)
+	v.get_parent().add_theme_constant_override("margin_left", 32)
+	v.get_parent().add_theme_constant_override("margin_right", 32)
+	v.add_child(ModernTheme.label("GRA ONLINE", 18, ModernTheme.ACCENT, true))
+	v.add_child(ModernTheme.label(title, 56, ModernTheme.TEXT, true))
+	if sub != "":
+		v.add_child(ModernTheme.label(sub, 22, ModernTheme.SUB))
+	return [r, v]
+
 static func menu(pick: Callable, nick: String, resume: String, store: NetStore = null) -> Control:
-	var r := Screens._root()
-	var v := Screens._column(r, HoboTheme.SAFE_TOP + 40, 22)
-	v.add_child(HoboTheme.title("GRA ONLINE", 92))
-	v.add_child(HoboTheme.label("2–4 graczy na swoich telefonach, także 2 na 2.\nBez kont i konfiguracji – wystarczy kod pokoju.", 26, HoboTheme.MUTE))
-	Screens._spacer(v, 20)
-	v.add_child(HoboTheme.label("Twój nick", 26, HoboTheme.MUTE, HORIZONTAL_ALIGNMENT_LEFT))
+	var rv := _modern_root("Graj ze znajomymi", "2–4 graczy na swoich telefonach, także 2 na 2. Bez kont i konfiguracji – wystarczy kod pokoju.")
+	var r: Control = rv[0]
+	var v: VBoxContainer = rv[1]
+	var back := ModernTheme.icon_button("back", pick, "back")
+	back.position = Vector2(24, HoboTheme.SAFE_TOP - 50)
+	r.add_child(back)
+	Screens._spacer(v, 10)
+	v.add_child(ModernTheme.label("Twój nick", 22, ModernTheme.SUB))
 	var ed := LineEdit.new()
 	ed.text = nick
 	ed.placeholder_text = "np. Piotr"
 	ed.max_length = 14
-	ed.custom_minimum_size = Vector2(0, 104)
-	ed.add_theme_font_size_override("font_size", 44)
+	ed.custom_minimum_size = Vector2(0, 100)
+	ed.add_theme_font_size_override("font_size", 40)
 	ed.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ed.virtual_keyboard_enabled = true
 	ed.select_all_on_focus = true
@@ -253,33 +268,35 @@ static func menu(pick: Callable, nick: String, resume: String, store: NetStore =
 		ed.text_changed.connect(func(t: String): store.nick = t.strip_edges().substr(0, 14))
 	v.add_child(ed)
 	Screens._spacer(v)
+	var nop := func(_v): pass
+	var items := []
 	if resume != "":
-		var b0 := Screens._btn2("WRÓĆ DO GRY  %s" % resume, "po rozłączeniu / odświeżeniu", "ok", 124)
+		var b0 := ModernTheme.card("Wróć do gry  %s" % resume, "po rozłączeniu / odświeżeniu", "ik_cofnij", false, nop, null)
 		b0.pressed.connect(func(): pick.call(["resume", ed.text]))
-		v.add_child(b0)
-	var b1 := Screens._btn2("ZAŁÓŻ POKÓJ", "dostaniesz kod dla znajomych", "go", 124)
+		items.append(b0)
+	var b1 := ModernTheme.card("Załóż pokój", "dostaniesz kod dla znajomych", "ik_przekaz_telefon", true, nop, null)
 	b1.pressed.connect(func(): pick.call(["create", ed.text]))
-	v.add_child(b1)
-	var b2 := Screens._btn2("DOŁĄCZ DO POKOJU", "wpisz kod od gospodarza", "normal", 124)
+	items.append(b1)
+	var b2 := ModernTheme.card("Dołącz do pokoju", "wpisz kod od gospodarza", "ik_ruch", false, nop, null)
 	b2.pressed.connect(func(): pick.call(["join", ed.text]))
-	v.add_child(b2)
-	var b3 := HoboTheme.button("WRÓĆ", "ghost", MIN_TAP)
-	b3.pressed.connect(pick.bind("back"))
-	v.add_child(b3)
+	items.append(b2)
+	for it in items:
+		v.add_child(it)
+	ModernTheme.enter(items, 1)
 	return r
 
 static func _style_edit(ed: LineEdit) -> void:
-	var sb := HoboTheme.sb(Color("2a1c12"), HoboTheme.GOLD, 18, 4, 0)
-	ed.add_theme_stylebox_override("normal", sb)
-	ed.add_theme_stylebox_override("focus", HoboTheme.sb(Color("33231a"), HoboTheme.INK, 18, 5, 0))
-	ed.add_theme_color_override("font_color", HoboTheme.INK)
-	ed.add_theme_color_override("font_placeholder_color", Color(HoboTheme.MUTE, 0.6))
-	ed.add_theme_color_override("caret_color", HoboTheme.GOLD)
+	ed.add_theme_stylebox_override("normal", ModernTheme.sb(ModernTheme.GLASS_HI, Color(1, 1, 1, 0.22), 22, 1))
+	ed.add_theme_stylebox_override("focus", ModernTheme.sb(ModernTheme.GLASS_HI, ModernTheme.ACCENT, 22, 2))
+	ed.add_theme_font_override("font", ModernTheme.f_bold())
+	ed.add_theme_color_override("font_color", ModernTheme.TEXT)
+	ed.add_theme_color_override("font_placeholder_color", Color(ModernTheme.SUB, 0.6))
+	ed.add_theme_color_override("caret_color", ModernTheme.ACCENT)
 
 static func join(pick: Callable, txt: String, store: NetStore = null) -> Control:
-	var r := Screens._root()
-	var v := Screens._column(r, HoboTheme.SAFE_TOP + 40, 20)
-	v.add_child(HoboTheme.title("DOŁĄCZ", 92))
+	var rv := _modern_root("Dołącz do pokoju", "")
+	var r: Control = rv[0]
+	var v: VBoxContainer = rv[1]
 	var nk := LineEdit.new()
 	nk.text = store.nick if store else ""
 	nk.placeholder_text = "Twój nick"
@@ -289,9 +306,9 @@ static func join(pick: Callable, txt: String, store: NetStore = null) -> Control
 	nk.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_style_edit(nk)
 	_web_input(nk, "Twój nick")
-	v.add_child(HoboTheme.label("Twój nick", 24, HoboTheme.MUTE, HORIZONTAL_ALIGNMENT_LEFT))
+	v.add_child(ModernTheme.label("Twój nick", 22, ModernTheme.SUB))
 	v.add_child(nk)
-	v.add_child(HoboTheme.label("Kod pokoju od gospodarza (4 litery)", 24, HoboTheme.MUTE, HORIZONTAL_ALIGNMENT_LEFT))
+	v.add_child(ModernTheme.label("Kod pokoju od gospodarza (4 litery)", 22, ModernTheme.SUB))
 	var ed := LineEdit.new()
 	ed.text = txt
 	ed.placeholder_text = "KOD"
@@ -304,9 +321,11 @@ static func join(pick: Callable, txt: String, store: NetStore = null) -> Control
 	ed.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
 	ed.context_menu_enabled = false
 	_style_edit(ed)
+	ed.add_theme_font_override("font", HoboTheme.font_title)
 	_web_input(ed, "Kod pokoju (4 litery)")
 	v.add_child(ed)
-	var go := HoboTheme.button("DOŁĄCZ", "go", 120, 40)
+	var go := ModernTheme.pill_button("Dołącz", func(_v): pass, null, true, 108)
+	go.add_theme_font_size_override("font_size", 34)
 	go.disabled = txt.length() != 4
 	# wielkie litery, tylko dozwolone znaki (bez mylących I/O/0/1…)
 	ed.text_changed.connect(func(t: String):
@@ -318,11 +337,11 @@ static func join(pick: Callable, txt: String, store: NetStore = null) -> Control
 	ed.text_submitted.connect(func(t: String): pick.call(["code", t, nk.text]))
 	go.pressed.connect(func(): pick.call(["code", ed.text, nk.text]))
 	v.add_child(go)
-	v.add_child(HoboTheme.label("Dotknij pola, żeby wpisać.", 22, HoboTheme.MUTE))
+	v.add_child(ModernTheme.label("Dotknij pola, żeby wpisać.", 20, ModernTheme.SUB, false, HORIZONTAL_ALIGNMENT_CENTER))
 	Screens._spacer(v)
-	var back := HoboTheme.button("WRÓĆ", "ghost", MIN_TAP)
-	back.pressed.connect(pick.bind("back"))
-	v.add_child(back)
+	var back := ModernTheme.icon_button("back", pick, "back")
+	back.position = Vector2(24, HoboTheme.SAFE_TOP - 50)
+	r.add_child(back)
 	return r
 
 static func wait_screen(pick: Callable, title: String, msg: String) -> Control:

@@ -185,6 +185,8 @@ func _clear_opts() -> void:
 # ——————————————————————————————————————————— ekrany przed partią
 ## Menu jak w wersji przeglądarkowej, w krokach: 1 tryb (Klasyczny / Mgła) → 2 rodzaj walki (każdy na każdego / 2 na 2)
 ## → 3 jak gracie (jeden telefon / z botem / online / dołącz kodem) → [gracze] → wybór postaci. „← Wróć” na każdym kroku.
+var _menu_prev := 1
+
 func _show_menu() -> void:
 	hud.visible = false
 	Sfx.music("menu")
@@ -196,7 +198,8 @@ func _show_menu() -> void:
 			v = "online"
 			link = false
 		else:
-			_set_overlay(Screens.menu(_pick, {"step": step, "fog": fog_mode, "teams": teams, "muted": Sfx.I != null and Sfx.I.muted}))
+			_set_overlay(Screens.menu(_pick, {"step": step, "fog": fog_mode, "teams": teams, "muted": Sfx.I != null and Sfx.I.muted, "dir": signi(step - _menu_prev)}))
+			_menu_prev = step
 			v = await _ask(["menu", "menu_fight", "menu_how"][step - 1])
 		match str(v):
 			"online", "join":   # NET: lobby i wybór postaci w ui/online_screens.gd, potem zwykła partia
@@ -252,7 +255,10 @@ func _show_setup(how := "hot") -> bool:
 				"human":
 					human[v[1]] = v[2]
 		elif str(v) == "back":
+			_menu_prev = 4
 			return false
+		elif str(v) == "sound":
+			Sfx.set_muted(not (Sfx.I and Sfx.I.muted))
 		elif str(v) == "next":
 			break
 	Sfx.play("confirm")
