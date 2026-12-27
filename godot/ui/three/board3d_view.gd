@@ -8,7 +8,7 @@ extends BoardView
 ## Zoom „na akcję” = skala całej planszy (3D + 2D razem), wstrząs = przesunięcie (robi GameFlow) – nic się nie rozjeżdża.
 
 const R := 1.0                 # promień heksa w jednostkach świata
-const PLATE_H := 0.26          # wysokość płyty (wierzch pól)
+const PLATE_H := 0.03          # pola leżą na bruku rynku (bez płyt) – tylko wyraźny kontur heksów
 const PITCH := 46.0            # nachylenie kamery (stopnie od poziomu)
 const FOV_W := 50.0            # poziomy kąt widzenia (KEEP_WIDTH)
 const SH_OVER := "res://assets/world3d/hex_overlay.gdshader"
@@ -416,42 +416,28 @@ func _set_fog_clear(idx: int, k: String, v: float) -> void:
 
 # ——————————————————————————————————————— płyty i taśma strefy
 func _build_plates() -> void:
+	# Naturalny bruk rynku pod planszą; pola zaznaczone tylko konturem: ciemna fuga na krawędziach
+	# i jasna, ciepła linia wewnątrz każdego pola (czytelna na ciemnym i jasnym bruku). Poza strefą – czerwona linia.
 	var b := WorldMesh.new()
 	b.lights = []
-	for l in (world3.anchors.get("latarnie", []) as Array):
-		b.lights.append([l, 6.5, 0.9])
-	b.outline = 0.03
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 11
-	var tones := [Color("ddd2bb"), Color("d2c6ad"), Color("e6dcc6")]
-	# podest pod planszą (ciemniejszy kamień) + opaska z granitu: pierścień heksów tuż za planszą, niższy i chłodniejszy –
-	# plansza czyta się jak wyróżniony fragment rynku na podeście, a nie naklejka na bruku
+	b.outline = 0.0
+	var y0 := 0.012
 	for h in cells:
 		var c := hex3(h)
-		_hex_prism(b, Vector3(c.x, 0.0, c.z), R * 1.0, 0.1, Color("6f6659"), Color("7d7466"))
-	for h in cells:
-		# opaska: granitowe heksy większe o ~15% pod każdym polem – na zewnątrz zostaje wąski krawężnik wzdłuż obrysu planszy
-		var c := hex3(h)
-		_hex_prism(b, Vector3(c.x, 0.0, c.z), R * 1.16, 0.07, Color("5d6068"), Color("7a7d85"))
-	for h in cells:
-		var c := hex3(h)
+		c.y = y0
 		var out := Eng.hlen(h) > zone
-		var t: Color = tones[posmod(h[0] - h[1], 3)]
-		var n := rng.randf_range(-0.03, 0.03)
-		t = Color(t.r + n, t.g + n, t.b + n)
-		if out:
-			t = t.lerp(Color("c46a58"), 0.55)
-		# płyta: bok ciemniejszy, wierzch z fazą (mniejszy heks wyżej)
-		_hex_prism(b, Vector3(c.x, 0.0, c.z), R * 0.94, PLATE_H - 0.04, t.darkened(0.3), t.darkened(0.05))
-		var ol := b.outline
-		b.outline = 0.0
-		_hex_prism(b, Vector3(c.x, PLATE_H - 0.04, c.z), R * 0.86, 0.04, t.darkened(0.05), t)
-		b.outline = ol
-		# rysa/łata na niektórych płytach
-		if rng.randf() < 0.3:
-			b.outline = 0.0
-			b.flat(Vector3(c.x + rng.randf_range(-0.3, 0.3), PLATE_H + 0.003, c.z + rng.randf_range(-0.3, 0.3)), rng.randf_range(0.2, 0.45), 0.05, t.darkened(0.25), rng.randf() * PI)
-			b.outline = ol
+		for i in 6:
+			var a0 := deg_to_rad(60.0 * i)
+			var a1 := deg_to_rad(60.0 * (i + 1))
+			var p0 := c + Vector3(cos(a0), 0, sin(a0)) * R
+			var p1 := c + Vector3(cos(a1), 0, sin(a1)) * R
+			var mid := (p0 + p1) * 0.5
+			var rot := -atan2(p1.z - p0.z, p1.x - p0.x)
+			b.flat(mid, R * 1.04, 0.09, Color("2a1d14"), rot)
+			var q0 := c + (p0 - c) * 0.88
+			var q1 := c + (p1 - c) * 0.88
+			var m2 := (q0 + q1) * 0.5 + Vector3(0, 0.004, 0)
+			b.flat(m2, R * 0.9, 0.045, Color("d6533f") if out else Color("f0d9a8"), rot)
 	plates_mi.mesh = b.commit()
 
 func _hex_prism(b: WorldMesh, c: Vector3, r: float, h: float, side: Color, top: Color) -> void:
