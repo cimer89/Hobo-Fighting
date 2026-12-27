@@ -151,6 +151,7 @@ static func menu(pick: Callable, st := {}) -> Control:
 	ver.offset_top = -34
 	ver.offset_bottom = -10
 	ver.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	r.add_child(ver)
 	return r
 

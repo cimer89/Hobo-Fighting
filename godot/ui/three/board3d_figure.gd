@@ -22,7 +22,7 @@ var _alpha := 1.0
 var _flash := Color.WHITE
 var _cam_basis := Basis.IDENTITY
 
-const MODEL_SCALE := 1.3   # postacie 3D większe względem heksa (czytelność na telefonie)
+const MODEL_SCALE := 0.9   # postacie względem heksa – sąsiedzi nie mogą na siebie nachodzić
 
 static func has_char3d() -> bool:
 	return ResourceLoader.exists(CHAR3D)
