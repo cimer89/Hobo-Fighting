@@ -181,11 +181,12 @@ func clear_hl() -> void:
 		return
 	_hl.clear(); _hl_layer.queue_redraw()
 
-func set_hl(h, col: Color, txt := "", ring := false) -> void:
+## fill: siła wypełnienia (−1 = domyślna; np. 0,75 = wybrany cel) – używa plansza 3D.
+func set_hl(h, col: Color, txt := "", ring := false, fill := -1.0) -> void:
 	var k := Eng.key(h)
 	if k == "":
 		return
-	_hl[k] = {"h": Eng.hx(h), "col": col, "txt": txt, "ring": ring}
+	_hl[k] = {"h": Eng.hx(h), "col": col, "txt": txt, "ring": ring, "fill": fill}
 	_hl_layer.queue_redraw()
 
 func hl_many(list: Array, col: Color) -> void:
@@ -234,14 +235,59 @@ func _draw_hl(ci: Node2D) -> void:
 		var c := pos_of(e.h)
 		var col: Color = e.col
 		if not e.ring:
-			ci.draw_colored_polygon(hex_poly(c, 0.9), Color(col, 0.38))
-		ci.draw_polyline(_closed(hex_poly(c, 0.9)), Color(HoboTheme.PANEL_EDGE, 0.6), maxf(5.0, s * 0.1), true)
-		ci.draw_polyline(_closed(hex_poly(c, 0.9)), Color(col, 0.95), maxf(3.0, s * 0.065), true)
+			ci.draw_colored_polygon(hex_poly(c, 0.9), Color(col, (0.38 if float(e.get("fill", -1.0)) < 0.0 else float(e.fill) * 0.8) * col.a))
+		ci.draw_polyline(_closed(hex_poly(c, 0.9)), Color(HoboTheme.PANEL_EDGE, 0.6 * col.a), maxf(5.0, s * 0.1), true)
+		ci.draw_polyline(_closed(hex_poly(c, 0.9)), Color(col, 0.95 * col.a), maxf(3.0, s * 0.065), true)
 		if e.txt != "":
-			var fs := int(s * 0.42)
-			var w := HoboTheme.font_title.get_string_size(e.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-			ci.draw_string_outline(HoboTheme.font_title, c + Vector2(-w / 2, fs * 0.36), e.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, HoboTheme.PANEL_EDGE)
-			ci.draw_string(HoboTheme.font_title, c + Vector2(-w / 2, fs * 0.36), e.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, HoboTheme.INK)
+			draw_tag(ci, c, e.txt, col, s)
+
+## Znacznik na polu (plan: „→”, „•”, „◉”, numery faz „1/2”, obrażenia „2”): czytelna plakietka z obwódką,
+## rysowana w 2D nad planszą (też nad widokiem 3D). Znaki spoza czcionki (◉, ✈) rysowane wektorowo.
+static var _tag_sb: StyleBoxFlat
+static func draw_tag(ci: CanvasItem, c: Vector2, txt: String, col: Color, hs: float) -> void:
+	HoboTheme.fonts()
+	var fs := int(clampf(hs * 0.5, 20.0, 40.0))
+	var font: Font = HoboTheme.font_bold
+	var parts := txt.split("/")
+	var sep_w := font.get_string_size("/", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var ws := []
+	var total := 0.0
+	for i in parts.size():
+		var w := fs * 0.85 if parts[i] in ["◉", "✈"] else font.get_string_size(parts[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		ws.append(w)
+		total += w + (sep_w if i > 0 else 0.0)
+	var pad := fs * 0.32
+	var h := fs * 1.18
+	var a := clampf(col.a * 1.6, 0.55, 1.0)
+	var r := Rect2(c.x - total / 2.0 - pad, c.y - h / 2.0, total + pad * 2.0, h)
+	if _tag_sb == null:
+		_tag_sb = StyleBoxFlat.new()
+		_tag_sb.set_corner_radius_all(40)
+		_tag_sb.set_border_width_all(3)
+		_tag_sb.anti_aliasing = true
+	_tag_sb.bg_color = Color(0.08, 0.05, 0.03, 0.82 * a)
+	_tag_sb.border_color = Color(col.lightened(0.25), a)
+	_tag_sb.draw(ci.get_canvas_item(), r)
+	var x := r.position.x + pad
+	var base_y := c.y + fs * 0.36
+	var ink := Color(HoboTheme.INK, a)
+	for i in parts.size():
+		if i > 0:
+			ci.draw_string(font, Vector2(x, base_y), "/", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(HoboTheme.MUTE, a))
+			x += sep_w
+		var w: float = ws[i]
+		var mid := Vector2(x + w / 2.0, c.y)
+		if parts[i] == "◉":
+			ci.draw_arc(mid, fs * 0.34, 0, TAU, 24, ink, fs * 0.1, true)
+			ci.draw_circle(mid, fs * 0.15, ink)
+		elif parts[i] == "✈":
+			ci.draw_rect(Rect2(mid - Vector2(fs * 0.22, fs * 0.08), Vector2(fs * 0.44, fs * 0.16)), ink)
+			for k in 4:
+				var o := Vector2((-1 if k % 2 == 0 else 1) * fs * 0.3, (-1 if k < 2 else 1) * fs * 0.2)
+				ci.draw_circle(mid + o, fs * 0.11, ink)
+		else:
+			ci.draw_string(font, Vector2(x, base_y), parts[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+		x += w
 
 ## Pomocnicza warstwa rysująca przez funkcję właściciela (bez przebudowy węzłów).
 class _Layer extends Node2D:

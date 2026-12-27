@@ -1,7 +1,7 @@
 // Nakładki na pola planszy (MultiMesh, 1 draw call na warstwę): podświetlenia, mgła pól, kałuże, strefa.
 // Siatka: płaski heks (promień 1) w xz. Kolor instancji = barwa (a = krycie). INSTANCE_CUSTOM:
 //  x = tryb: 0 wypełnienie + obwódka, 1 sama obwódka, 2 mgła (kłęby), 3 kałuża, 4 strefa (pasy)
-//  y = czas startu pulsu / ziarno, z = parametr (rozwianie mgły 0..1), w = rezerwa
+//  y = czas startu pulsu / ziarno, z = parametr (rozwianie mgły 0..1), w = siła wypełnienia (0 = domyślna 0,42)
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
 
@@ -40,7 +40,7 @@ void fragment() {
 	if (mode <= 1) {
 		float ring = smoothstep(0.80, 0.86, d) * (1.0 - smoothstep(0.93, 0.97, d));
 		float pulse = 0.75 + 0.25 * sin(TIME * 5.0 + cus.y);
-		float fill = (mode == 0 ? 0.42 : 0.0) * (1.0 - smoothstep(0.84, 0.9, d)) * (0.7 + 0.3 * pulse);
+		float fill = (mode == 0 ? (cus.w > 0.0 ? cus.w : 0.42) : 0.0) * (1.0 - smoothstep(0.84, 0.9, d)) * (0.7 + 0.3 * pulse);
 		// jasny środek obwódki (świecący brzeg jak w referencji)
 		c = mix(c, vec3(1.0), ring * 0.35);
 		a = max(ring * pulse * 1.15, fill);

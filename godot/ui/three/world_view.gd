@@ -33,8 +33,7 @@ static func ground_material() -> ShaderMaterial:
 	if _mat_ground == null:
 		_mat_ground = ShaderMaterial.new()
 		_mat_ground.shader = load(SH_ENV)
-		_mat_ground.set_shader_parameter("cobble", _cobble_tex())
-		_mat_ground.set_shader_parameter("cobble_k", 0.75)
+		_mat_ground.set_shader_parameter("cobble_k", 0.85)   # kamienie proceduralnie w shaderze (bez tekstury)
 	return _mat_ground
 
 ## Ustawienia wspólne dla wszystkich materiałów toon (mgła wokół planszy o promieniu r).
@@ -42,45 +41,6 @@ static func set_board_radius(r: float) -> void:
 	for m in [env_material(), ground_material()]:
 		m.set_shader_parameter("board_r", r)
 		m.set_shader_parameter("fog_r0", r + 3.5)
-
-## Tekstura bruku 128 px (kocie łby): generowana raz, w pamięci (bez pliku).
-static func _cobble_tex() -> Texture2D:
-	if _cache.has("cobble"):
-		return _cache.cobble
-	var n := 128
-	var img := Image.create(n, n, true, Image.FORMAT_L8)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 99
-	# komórki Woronoja na siatce 8×8 (zawijane) – kamień jasny w środku, ciemna fuga
-	var cells := 8
-	var pts := []
-	for y in cells:
-		for x in cells:
-			pts.append(Vector2(x + rng.randf_range(0.2, 0.8), y + rng.randf_range(0.2, 0.8)) * (float(n) / cells))
-	var shade := []
-	for i in pts.size():
-		shade.append(rng.randf_range(0.8, 0.97))
-	for y in n:
-		for x in n:
-			var p := Vector2(x, y)
-			var d1 := 1e9; var d2 := 1e9; var id := 0
-			var cx := int(x * cells / n); var cy := int(y * cells / n)
-			for oy in range(-1, 2):
-				for ox in range(-1, 2):
-					var gx := posmod(cx + ox, cells); var gy := posmod(cy + oy, cells)
-					var q: Vector2 = pts[gy * cells + gx] + Vector2(float((cx + ox) - gx) * n / cells, float((cy + oy) - gy) * n / cells)
-					var d := p.distance_to(q)
-					if d < d1:
-						d2 = d1; d1 = d; id = gy * cells + gx
-					elif d < d2:
-						d2 = d
-			var edge := clampf((d2 - d1) / 3.0, 0.0, 1.0)
-			var v: float = shade[id] * (0.62 + 0.38 * edge) * (1.0 - 0.12 * clampf(d1 / 9.0, 0.0, 1.0))
-			img.set_pixel(x, y, Color(v, v, v))
-	img.generate_mipmaps()
-	var t := ImageTexture.create_from_image(img)
-	_cache.cobble = t
-	return t
 
 static func load_data() -> Dictionary:
 	if _cache.has("data"):

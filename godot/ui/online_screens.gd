@@ -7,7 +7,8 @@ class_name OnlineScreens
 const MIN_TAP := 96
 
 ## Cały przebieg przed partią. Zwraca sesję gotową do gry albo null (powrót do menu).
-static func run(flow) -> NetSession:
+## first = "join": od razu ekran dołączania kodem (przycisk „Dołącz kodem” w menu).
+static func run(flow, first := "") -> NetSession:
 	var store := NetSession.store_for(flow)
 	var code_hint := _url_code()
 	while true:
@@ -19,6 +20,9 @@ static func run(flow) -> NetSession:
 			code_hint = ""
 		elif code_hint != "":
 			v = ["join", store.nick]      # link z kodem (?pokoj=ABCD) – od razu dołączanie
+		elif first == "join":
+			v = ["join", store.nick]      # „Dołącz kodem” z menu
+			first = ""
 		else:
 			flow._set_overlay(menu(flow._pick, store.nick, resume, store))
 			v = await flow._ask("online_menu")

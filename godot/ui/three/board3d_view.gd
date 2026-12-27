@@ -343,8 +343,8 @@ func clear_hl() -> void:
 	super.clear_hl()
 	_hl_dirty = true
 
-func set_hl(h, col: Color, txt := "", ring := false) -> void:
-	super.set_hl(h, col, txt, ring)
+func set_hl(h, col: Color, txt := "", ring := false, fill := -1.0) -> void:
+	super.set_hl(h, col, txt, ring, fill)
 	_hl_dirty = true
 
 func set_puddles(list: Array) -> void:
@@ -373,8 +373,8 @@ func _update_hl() -> void:
 		var e: Dictionary = _hl[k]
 		var c := hex3(e.h)
 		mm.set_instance_transform(i, Transform3D(Basis(), Vector3(c.x, 0, c.z)))
-		mm.set_instance_color(i, Color(e.col, 1.0))
-		mm.set_instance_custom_data(i, Color(1.0 if e.ring else 0.0, float(i) * 0.7, 0, 0))
+		mm.set_instance_color(i, e.col)
+		mm.set_instance_custom_data(i, Color(1.0 if e.ring else 0.0, float(i) * 0.7, 0, maxf(0.0, float(e.get("fill", -1.0)))))
 		i += 1
 
 # ——————————————————————————————————————— mgła pól (tryb MGŁA)
@@ -424,10 +424,15 @@ func _build_plates() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	var tones := [Color("ddd2bb"), Color("d2c6ad"), Color("e6dcc6")]
-	# podest pod planszą (ciemniejszy kamień, szerszy o pół pola)
+	# podest pod planszą (ciemniejszy kamień) + opaska z granitu: pierścień heksów tuż za planszą, niższy i chłodniejszy –
+	# plansza czyta się jak wyróżniony fragment rynku na podeście, a nie naklejka na bruku
 	for h in cells:
 		var c := hex3(h)
 		_hex_prism(b, Vector3(c.x, 0.0, c.z), R * 1.0, 0.1, Color("6f6659"), Color("7d7466"))
+	for h in cells:
+		# opaska: granitowe heksy większe o ~15% pod każdym polem – na zewnątrz zostaje wąski krawężnik wzdłuż obrysu planszy
+		var c := hex3(h)
+		_hex_prism(b, Vector3(c.x, 0.0, c.z), R * 1.16, 0.07, Color("5d6068"), Color("7a7d85"))
 	for h in cells:
 		var c := hex3(h)
 		var out := Eng.hlen(h) > zone
@@ -524,11 +529,8 @@ func _draw_hl(ci: Node2D) -> void:
 		var e: Dictionary = _hl[k]
 		if e.txt == "":
 			continue
-		var c := pos_of(e.h)
-		var fs := int(s * 0.42)
-		var w := HoboTheme.font_title.get_string_size(e.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		ci.draw_string_outline(HoboTheme.font_title, c + Vector2(-w / 2, fs * 0.36), e.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, HoboTheme.PANEL_EDGE)
-		ci.draw_string(HoboTheme.font_title, c + Vector2(-w / 2, fs * 0.36), e.txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, HoboTheme.INK)
+		# plakietka nieco poniżej środka pola – stopy postaci zostają widoczne nad nią
+		BoardView.draw_tag(ci, pos_of(e.h) + Vector2(0, s * 0.22), e.txt, e.col, s)
 
 func top_edge_at(x0: float, x1: float) -> float:
 	var best := INF

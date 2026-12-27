@@ -90,7 +90,7 @@ func attach(f) -> void:
 
 func _on_screen(kind: String) -> void:
 	# przewijanie po powrocie: ekrany „dalej” klikamy sami
-	if _catch and kind in ["reveal", "summary"]:
+	if _catch and kind in ["reveal", "summary", "results"]:
 		flow._pick.call_deferred("go" if kind == "reveal" else "next")
 
 func open(code: String, as_host: bool) -> void:

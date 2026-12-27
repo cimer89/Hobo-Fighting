@@ -127,27 +127,27 @@ func _spire(c: Vector3, w: float, h: float, sh: float, col: Color, roof: Color) 
 
 # ——————————————————————————————————————— ziemia
 func _ground() -> void:
+	# siatka tylko jako nośnik wierzchołków: kolor liczony W WIERZCHOŁKU (płynny, bez losowania na kratkę),
+	# kamienie rysuje shader (toon_env: cobble_k – kocie łby w łukach), więc żadnych kwadratów
 	g.outline = 0.0
 	var x0 := -26; var x1 := 26; var z0 := -32; var z1 := 18
+	var n := Vector3.UP
 	for zi in range(z0, z1):
 		for xi in range(x0, x1):
-			var c := _ground_col(Vector2(xi + 0.5, zi + 0.5))
 			var p0 := Vector3(xi, 0, zi); var p1 := Vector3(xi + 1, 0, zi)
 			var p2 := Vector3(xi + 1, 0, zi + 1); var p3 := Vector3(xi, 0, zi + 1)
-			g._begin(Vector3(xi + 0.5, -1, zi + 0.5), 1)
-			g.quad(p0, p1, p2, p3, c)
-			g._end()
+			for v in [p0, p1, p2, p0, p2, p3]:
+				g._push(v, n, _ground_col(Vector2(v.x, v.z)))
 
+## Kolor bruku w punkcie: ciepła szarość, ciemniejsze rynsztoki przy pierzejach, łagodne plamy (szum wartości).
 func _ground_col(p: Vector2) -> Color:
-	var d := p.length()
-	var base := Color("8e8073")
-	# jaśniejszy pierścień płyt wokół podestu planszy i ciemniejsze rynsztoki przy pierzejach
-	if d > 7.6 and d < 8.4:
-		base = Color("a89a86")
-	if absf(p.x) > SQ_X - 1.2 or p.y < SQ_N + 1.2:
-		base = Color("776f64")
-	var n := rng.randf_range(-0.035, 0.035)
-	return Color(base.r + n, base.g + n, base.b + n * 0.8)
+	var base := Color("8f8376")
+	var gut := clampf((absf(p.x) - (SQ_X - 1.6)) / 1.2, 0.0, 1.0)
+	gut = maxf(gut, clampf(((SQ_N + 1.6) - p.y) / 1.2, 0.0, 1.0))
+	base = base.lerp(Color("74695e"), gut * 0.8)
+	var nz := sin(p.x * 0.37 + p.y * 0.21) * 0.5 + sin(p.x * 0.13 - p.y * 0.41 + 1.7) * 0.5
+	var k := nz * 0.035
+	return Color(base.r + k, base.g + k, base.b + k * 0.8)
 
 # ——————————————————————————————————————— kamienice
 ## Kamienica: front (środek parteru) w o, front skierowany w f (xz), szerokość w, piętra n.

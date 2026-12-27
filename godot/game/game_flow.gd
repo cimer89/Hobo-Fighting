@@ -183,48 +183,80 @@ func _clear_opts() -> void:
 		board.clear_hl()
 
 # ——————————————————————————————————————————— ekrany przed partią
+## Menu jak w wersji przeglądarkowej, w krokach: 1 tryb (Klasyczny / Mgła) → 2 rodzaj walki (każdy na każdego / 2 na 2)
+## → 3 jak gracie (jeden telefon / z botem / online / dołącz kodem) → [gracze] → wybór postaci. „← Wróć” na każdym kroku.
 func _show_menu() -> void:
 	hud.visible = false
-	Sfx.music("music_menu")
-	_set_overlay(Screens.menu(_pick))
-	var v = "online" if OnlineScreens.take_link() else await _ask("menu")   # NET: link ?pokoj=KOD – od razu gra online
-	if v == "online":   # NET: lobby i wybór postaci w ui/online_screens.gd, potem zwykła partia
-		net = await OnlineScreens.run(self)
-		if net == null:
-			_show_menu()
-			return
-		fog_mode = bool(net.room.start_info().fog)
-		_start_match()
-		return
-	if v == "quick":
-		n_players = 2; teams = false; human = [true, false, false, false]
-		_start_selection()
-	else:
-		_show_setup()
-
-func _show_setup() -> void:
+	Sfx.music("menu")
+	var step := 1
+	var link := OnlineScreens.take_link()   # NET: link ?pokoj=KOD – od razu gra online
 	while true:
-		_set_overlay(Screens.setup(_pick, n_players, teams, human, fog_mode))
+		var v
+		if link:
+			v = "online"
+			link = false
+		else:
+			_set_overlay(Screens.menu(_pick, {"step": step, "fog": fog_mode, "teams": teams, "muted": Sfx.I != null and Sfx.I.muted}))
+			v = await _ask(["menu", "menu_fight", "menu_how"][step - 1])
+		match str(v):
+			"online", "join":   # NET: lobby i wybór postaci w ui/online_screens.gd, potem zwykła partia
+				net = await OnlineScreens.run(self, "join" if str(v) == "join" else "")
+				if net == null:
+					_show_menu()
+					return
+				fog_mode = bool(net.room.start_info().fog)
+				_start_match()
+				return
+			"sound":
+				Sfx.set_muted(not (Sfx.I and Sfx.I.muted))
+			"back":
+				step = maxi(1, step - 1)
+			"classic", "fog":
+				fog_mode = str(v) == "fog"
+				step = 2
+				Sfx.play("select", 0.6)
+			"ffa", "teams":
+				teams = str(v) == "teams"
+				step = 3
+				Sfx.play("select", 0.6)
+			"quick":   # zgodność: szybka gra z botem
+				n_players = 2; teams = false; human = [true, false, false, false]
+				_start_selection()
+				return
+			"hot", "bot":
+				if not robot or not auto_cfg.has("n"):
+					if str(v) == "hot":
+						n_players = 4 if teams else 2
+						human = [true, true, true, true]
+					else:
+						n_players = 4 if teams else 2
+						human = [true, false, false, false]
+				elif step == 1:   # robot testów: ustawienia z auto_cfg
+					teams = auto_cfg.get("teams", false)
+				Sfx.play("confirm", 0.6)
+				if await _show_setup(str(v)):
+					_start_selection()
+					return
+
+## Krok „Gracze”: liczba graczy i człowiek / bot. false = „← Wróć” (do menu).
+func _show_setup(how := "hot") -> bool:
+	while true:
+		_set_overlay(Screens.setup(_pick, n_players, teams, human, fog_mode, how))
 		var v = await _ask("setup")
 		if v is Array:
 			match v[0]:
 				"n":
 					n_players = v[1]
-					if n_players != 4:
-						teams = false
-				"teams":
-					teams = v[1]
-				"fog":
-					fog_mode = v[1]
+					if teams:
+						n_players = 4
 				"human":
 					human[v[1]] = v[2]
-		elif v == "back":
-			_show_menu()
-			return
-		elif v == "next":
+		elif str(v) == "back":
+			return false
+		elif str(v) == "next":
 			break
 	Sfx.play("confirm")
-	_start_selection()
+	return true
 
 func _team_of(i: int) -> String:
 	return ("A" if i % 2 == 0 else "B") if teams else ""
@@ -253,7 +285,7 @@ func _start_selection() -> void:
 				break
 		_robot_state["sel_tries"] = 0
 		while true:
-			_set_overlay(Screens.select(_pick, "GRACZ %d WYBIERA" % (i + 1), sel, taken, _team_of(i)))
+			_set_overlay(Screens.select(_pick, "GRACZ %d WYBIERA" % (i + 1), sel, taken, _team_of(i), i + 1))
 			var v = await _ask("select", {"taken": taken, "sel": sel})
 			if v is Array and v[0] == "ch":
 				sel = v[1]
@@ -262,7 +294,29 @@ func _start_selection() -> void:
 				picks[i] = sel
 				Sfx.play("confirm")
 				break
+	# boty dostają losowe wolne postacie już teraz – ekran VS pokazuje wszystkich
+	var free := Eng.ALL_CH.filter(func(c): return not picks.has(c))
+	for i in n_players:
+		if picks[i] == "":
+			picks[i] = free[rng.randi() % free.size()]
+			free.erase(picks[i])
+	await _vs_screen()
 	_start_match()
+
+## Ekran VS (vsH w screens.js): ilustracje graczy, „ROZSTAWIENIE”.
+func _vs_screen() -> void:
+	var entries := []
+	for i in n_players:
+		var col: Color = HoboTheme.TEAM.get(_team_of(i), Eng.color(picks[i]))
+		entries.append({"ch": picks[i], "label": ("GRACZ %d" if human[i] else "BOT %d") % (i + 1) + ((" · " + _team_of(i)) if teams else ""), "col": col})
+	Sfx.play("phase", 0.8)
+	_set_overlay(Screens.vs(_pick, entries, "DRUŻYNA A KONTRA DRUŻYNA B" if teams else "WSZYSCY NA WSZYSTKICH"))
+	while true:
+		var v = await _ask("vs")
+		if str(v) == "go":
+			break
+	Sfx.play("confirm")
+	_set_overlay(null)
 
 func _handover(who: String, ch: String, what: String, col: Color) -> void:
 	_clear_opts()
@@ -347,13 +401,15 @@ func _spawn_unit(p) -> UnitView:
 	u.face_point(Vector2.ZERO)
 	return u
 
-## Rozstawienie: każdy człowiek w tajemnicy wybiera pole na brzegu planszy, boty – Bot.start_choice (Match.auto_place).
+## Rozstawienie (jak w wersji przeglądarkowej, main.js: st.start=[q,r] – dowolne pole planszy): każdy człowiek
+## w tajemnicy dotyka pola, postać staje tam (podgląd, można zmienić), „Zatwierdź start”. Boty – Bot.start_choice
+## (Match.auto_place). Na koniec ekran „Pozycje startowe” z listą graczy i „Zaczynamy planowanie”.
 func _placement() -> void:
 	var hc := 0
 	for p in m.players:
 		if not p.is_bot and (net == null or net.is_local(p.id)):   # NET: online liczy się tylko lokalny gracz
 			hc += 1
-	var ring := Eng.board(m.br).filter(func(h): return Eng.hlen(h) == m.br)
+	var all_cells := Eng.board(m.br)
 	for p in m.players:
 		if p.is_bot or (net and not net.should_ask_place(p.id)):   # NET: zdalni rozstawiają się u siebie
 			continue
@@ -362,18 +418,43 @@ func _placement() -> void:
 				u.visible = false      # rozstawienie jest tajne
 			await _handover(p.name, p.ch, "Ustawi się w tajemnicy na planszy.", _ring_of(p))
 		hud.set_round(m.round, m.zone(), m.br)
-		hud.bottom_clear()
-		hud.bottom_add(HoboTheme.title("ROZSTAWIENIE", 44))
-		hud.bottom_add(HoboTheme.label("%s (%s): dotknij pola startowego na brzegu planszy." % [p.name, Eng.short_name(p.ch)], 28, HoboTheme.INK))
-		hud.bottom_add(HoboTheme.label("Wybór jest tajny – kilku graczy może wybrać to samo pole.", 22, HoboTheme.MUTE))
-		_set_opts(ring, HoboTheme.HL_PICK)
-		var v = await _ask("place", {"p": p})
+		var sel = null
+		var u: UnitView = null
+		while true:
+			_place_panel(p, sel)
+			_clear_opts()
+			for h in all_cells:
+				board.set_hl(h, Color(HoboTheme.HL_PICK, 0.55), "", true)
+			if sel != null:
+				board.set_hl(sel, _ring_of(p), "", false, 0.55)
+			for h in all_cells:
+				_hex_opts[Eng.key(h)] = Eng.hx(h)
+			var v = await _ask("place" if sel == null else "place_confirm", {"p": p, "sel": sel})
+			if v is Array and v[0] == "hex":
+				sel = Eng.hx(v[1])
+				m.place(p.id, sel)
+				if u == null:
+					u = _spawn_unit(p)
+					u.pop_in()
+					Sfx.play("jump", 0.6)
+				else:
+					u.hex = Eng.hx(sel)
+					u.walk_to(board.pos_of(sel), 0.35)
+					u.face_point(Vector2.ZERO)
+			elif str(v) == "ok" and sel != null:
+				Sfx.play("confirm")
+				break
+			elif str(v) == "net_afk" and sel != null:   # NET
+				break
 		_clear_opts()
-		m.place(p.id, v[1])
-		var u := _spawn_unit(p)
-		await u.pop_in()
-		Sfx.play("jump", 0.6)
-		await _wait(0.35)
+		m.place(p.id, sel)
+		if u:
+			await _await_rest(u)
+			u.hex = Eng.hx(sel)
+			u.position = board.pos_of(sel)
+			u.face_point(Vector2.ZERO)
+		hud.bottom_clear()
+		await _wait(0.25)
 	if net:   # NET: zobowiązanie, czekanie na wszystkich, wspólne rozstawienie reszty
 		await net.sync_placement(self)
 	else:
@@ -392,12 +473,50 @@ func _placement() -> void:
 		await _wait(0.2)
 		net.fog_planning(self)
 	hud.show_banner("POZYCJE STARTOWE", HoboTheme.GOLD, 0.8)
-	var go := HoboTheme.button("ZACZYNAMY", "go", 110, 36)
+	hud.bottom_add(HoboTheme.title("Pozycje startowe", 46, HoboTheme.INK))
+	for i in m.players.size():
+		var p = m.players[i]
+		hud.bottom_add(_player_row(p, "%s: %s%s" % [p.name, Eng.short_name(p.ch), (" · " + HoboTheme.TEAM_NAME.get(str(p.team), "")) if m.teams and p.team != null else ""]))
+	var go := HoboTheme.button("Zaczynamy planowanie", "go", 100, 32)
 	go.pressed.connect(_pick.bind("go"))
-	hud.bottom_add(HoboTheme.label(",  ".join(m.players.map(func(p): return "%s: %s" % [_tag_of(p), Eng.short_name(p.ch)])), 24, HoboTheme.INK))
 	hud.bottom_add(go)
 	await _ask("reveal")
 	hud.bottom_clear()
+
+## Panel rozstawienia (startPanelH w screens.js): portret, postać, „Dotknij pola…” / „Start: pole q, r”, „Zatwierdź start”.
+func _place_panel(p, sel) -> void:
+	hud.bottom_clear()
+	var card := PlanPanel._card()
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	h.add_child(PlanPanel._avatar(p.ch, _ring_of(p), 84))
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 2)
+	v.add_child(HoboTheme.label("%s · %s" % [Eng.short_name(p.ch), p.name], 28, HoboTheme.INK, HORIZONTAL_ALIGNMENT_LEFT, true))
+	var txt := "Dotknij pola na mapie, żeby wybrać start (w tajemnicy)." if sel == null else "Start: pole %d, %d. Możesz dotknąć innego pola." % [sel[0], sel[1]]
+	v.add_child(HoboTheme.label(txt, 22, HoboTheme.INK, HORIZONTAL_ALIGNMENT_LEFT))
+	h.add_child(v)
+	card.add_child(h)
+	hud.bottom_add(HoboTheme.title("ROZSTAWIENIE", 40))
+	hud.bottom_add(card)
+	hud.bottom_add(HoboTheme.label("Wybór jest tajny – kilku graczy może wybrać to samo pole.", 20, HoboTheme.MUTE))
+	var ok := HoboTheme.button("Zatwierdź start", "go", 100, 34)
+	ok.disabled = sel == null
+	ok.pressed.connect(_pick.bind("ok"))
+	hud.bottom_add(ok)
+
+## Wiersz gracza (lista: pozycje startowe) – pasek w kolorze, portret, tekst.
+func _player_row(p, txt: String) -> Control:
+	var card := PlanPanel._card(Color("2a1a0f"), _ring_of(p))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	h.add_child(PlanPanel._avatar(p.ch, _ring_of(p), 52))
+	var l := HoboTheme.label(txt, 24, HoboTheme.INK, HORIZONTAL_ALIGNMENT_LEFT, true)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(l)
+	card.add_child(h)
+	return card
 
 func _round_loop() -> void:
 	while not m.over():
@@ -416,10 +535,11 @@ func _round_loop() -> void:
 				m.plans[p.id] = net.bot_plan(m, p) if net else Bot.plan(m, p, rnd)   # NET: boty deterministycznie u wszystkich
 			elif net == null or (net.is_local(p.id) and net.need_plan(m)):   # NET: zdalni gracze planują u siebie
 				humans.append(p)
-		for p in humans:
+		for hi in humans.size():
+			var p = humans[hi]
 			if humans.size() > 1:
 				await _handover(p.name, p.ch, "Zaplanuje rundę %d." % m.round, _ring_of(p))
-			await _plan_for(p)
+			await _plan_for(p, hi == humans.size() - 1)
 		if net:   # NET: commit-reveal – czekamy na plany wszystkich
 			await net.sync_plans(self)
 		await _resolve_and_animate()
@@ -429,68 +549,151 @@ func _round_loop() -> void:
 	await _end_screen()
 
 # ——————————————————————————————————————————— planowanie
-func _default_act(p, ph: int, plan: Array) -> String:
-	var acts := Rules.actions(p.ch, ph, Rules.sheep_at(p.sheep, plan, ph, m.br), Rules.drone_at(p.drone, plan, ph))
-	for a in acts:
-		if not a.disabled:
-			return a.t
-	return ""
-
-func _plan_for(p) -> void:
+## Planowanie jak w wersji przeglądarkowej (screens.js / planning.js): faza po fazie – wybór akcji (Ruch / Atak / …),
+## dotknięcie celu (znacznik na planszy), „Zatwierdź fazę N” → postać (podgląd) idzie na zaplanowane pole i stamtąd
+## planuje się kolejną fazę; „← Wróć” cofa. Po ostatniej fazie przegląd całego planu („Zmień plan” / dalej).
+## Po ukryciu planu postać wraca na prawdziwe pole i kierunek – następny gracz nic nie widzi.
+## last: ostatni planujący człowiek na tym telefonie („Podsumowanie” zamiast „Ukryj plan i przekaż telefon”).
+func _plan_for(p, last := true) -> void:
 	var phases := Rules.phases(p.ch)
 	var plan := Rules.new_plan(p.ch)
 	var ph := 0
-	var act := _default_act(p, 0, plan)
+	var act := ""
+	var reviewing := false
 	_robot_state["plan"] = Bot.plan(m, p, rnd) if robot else []
+	_robot_state["plan_n"] = 0
 	var u: UnitView = units.get(p.id)
+	var real := Eng.hx(p.pos)
+	var d0: int = u.dir if u else 0
+	var yaw0 = u.get("_yaw_to") if u else null
 	while true:
-		var from := Rules.pos_at(Eng.hx(p.pos), plan, ph)
+		var v
+		if reviewing:
+			_plan_board(p, plan, phases, "", [])
+			_plan_extras(p, plan, phases)
+			_review_panel(p, plan, last)
+			v = await _ask("plan_review", {"p": p, "plan": plan})
+			if str(v) == "edit":
+				reviewing = false
+				ph = 0
+				act = str(plan[0].t) if plan[0].t != null else ""
+				Sfx.play("select", 0.5)
+				await _pv_walk(p, u, real)
+				continue
+			if str(v) == "go" or str(v) == "net_afk":
+				break
+			continue
+		var from := Rules.pos_at(real, plan, ph)
 		var sheep_now = Rules.sheep_at(p.sheep, plan, ph, m.br)
-		var drone_now := Rules.drone_at(p.drone, plan, ph)
+		var drone_now := Rules.drone_at(int(p.drone), plan, ph)
 		var acts := Rules.actions(p.ch, ph, sheep_now, drone_now)
 		var targets := Rules.targets(p.ch, act, from, ph, sheep_now, drone_now, m.br) if act != "" else []
-		var complete := _plan_complete(p, plan)
-		_clear_opts()
-		_show_ghost(p, plan, ph)
-		board.set_hl(from, HoboTheme.GOLD, "", true)
-		if act != "" and not targets.is_empty():
-			_set_opts(targets, _act_col(act))
-		_plan_panel(p, plan, ph, act, acts, complete, drone_now)
-		var v = await _ask("plan", {"p": p, "ph": ph, "act": act, "plan": plan, "from": from, "sheep": sheep_now, "drone": drone_now})
+		var ok := plan[ph].t != null and str(plan[ph].t) == act and Rules.plan_ok(plan[ph], drone_now)
+		_plan_board(p, plan, ph, act, targets)
+		_plan_extras(p, plan, ph + (1 if ok else 0))
+		_plan_panel(p, plan, ph, act, acts, ok, drone_now, sheep_now)
+		v = await _ask("plan", {"p": p, "ph": ph, "act": act, "plan": plan, "from": from, "sheep": sheep_now, "drone": drone_now, "ok": ok})
 		if v is Array:
 			match v[0]:
-				"tab":
-					ph = v[1]
-					act = plan[ph].t if plan[ph].t != null else _default_act(p, ph, plan)
 				"act":
-					act = v[1]
+					var t := str(v[1])
 					Sfx.play("select", 0.5)
-					if not Rules.needs_target(p.ch, act, drone_now):
-						plan[ph] = Rules.make_action(p.ch, act, from, null, sheep_now)
+					act = t
+					if plan[ph].t == null or str(plan[ph].t) != t:
+						plan[ph] = {"t": null, "m": null, "d": null}
 						_clear_after(plan, ph)
-						if ph < phases - 1:
-							ph += 1
-							act = _default_act(p, ph, plan)
+						if not Rules.needs_target(p.ch, t, drone_now):
+							plan[ph] = Rules.make_action(p.ch, t, from, null, sheep_now)
 				"hex":
 					if act != "" and _has(targets, v[1]):
 						plan[ph] = Rules.make_action(p.ch, act, from, v[1], sheep_now)
 						_clear_after(plan, ph)
-						# postać w planowaniu patrzy w stronę wybranego pola (kierunek ustawiony jawnie)
+						# podgląd: postać patrzy w stronę wybranego pola (kierunek ruchu / ataku)
 						if u and not Eng.same(v[1], from):
 							u.face_point(board.pos_of(v[1]))
-						if ph < phases - 1:
-							ph += 1
-							act = _default_act(p, ph, plan)
-		elif v == "ok" and complete:
-			Sfx.play("confirm")
-			break
-		elif v == "net_afk":   # NET: czas minął (AFK) – postać stoi w miejscu
+		elif str(v) == "ok" and ok:
+			Sfx.play("confirm", 0.7)
+			if ph < phases - 1:
+				ph += 1
+				act = str(plan[ph].t) if plan[ph].t != null else ""
+				await _pv_walk(p, u, Rules.pos_at(real, plan, ph))
+			else:
+				reviewing = true
+				await _pv_walk(p, u, Rules.pos_at(real, plan, phases))
+		elif str(v) == "back" and ph > 0:
+			Sfx.play("select", 0.4)
+			ph -= 1
+			act = str(plan[ph].t) if plan[ph].t != null else ""
+			await _pv_walk(p, u, Rules.pos_at(real, plan, ph))
+		elif str(v) == "net_afk":   # NET: czas minął (AFK) – postać stoi w miejscu
 			break
 	m.plans[p.id] = plan
 	if net:   # NET: zobowiązanie (skrót planu); plan jawny dopiero, gdy wszyscy się zobowiążą
 		net.commit_plan(m, plan)
 	_clear_opts()
 	hud.bottom_clear()
+	await _plan_restore(p, u, d0, yaw0)
+
+## Podgląd: postać przechodzi (Byku skacze) na pole h – plan widać na planszy, prawdziwa pozycja się nie zmienia.
+func _pv_walk(p, u: UnitView, h: Array) -> void:
+	if u == null:
+		return
+	_clear_opts()
+	var to := board.pos_of(h)
+	if u.position.distance_to(to) < 2.0:
+		return
+	if p.ch == "Byku":
+		Sfx.play("jump", 0.5)
+		await u.jump_to(to, u.position.distance_to(to) > board.s * 2.2)
+	else:
+		Sfx.play("step", 0.5)
+		await u.walk_to(to, 0.5)
+
+## Czeka, aż trwający ruch podglądu (tween) się skończy (maks. ~1 s) – bez wymuszania spoczynku.
+func _await_rest(u: UnitView) -> void:
+	for i in 60:
+		if u == null or not is_instance_valid(u) or u.at_rest():
+			return
+		await get_tree().process_frame
+
+## Po ukryciu planu: postać, owca i dron wracają do stanu partii (pole i kierunek sprzed planowania).
+func _plan_restore(p, u: UnitView, d0: int, yaw0) -> void:
+	if u:
+		await _await_rest(u)
+		u.position = board.pos_of(u.hex)
+		u.face_dir(d0)
+		if yaw0 != null:
+			u.set("_yaw_to", yaw0)
+	if p.sheep != null:
+		var sv := _ensure_sheep(p.id, Eng.hx(p.sheep))
+		await _await_rest(sv)
+		sv.position = board.pos_of(sv.hex)
+	else:
+		_remove_sheep(p.id)
+	if int(p.drone) > 0:
+		_ensure_drone(p.id, int(p.drone))
+	else:
+		_remove_drone(p.id)
+
+## Owca i dron w podglądzie planu: stan po `upto` fazach (przywołana owca pojawia się, ruch owcy – przechodzi).
+func _plan_extras(p, plan: Array, upto: int) -> void:
+	var sp = Rules.sheep_at(p.sheep, plan, upto, m.br)
+	if sp == null:
+		_remove_sheep(p.id)
+	else:
+		var sv: UnitView = sheep.get(p.id)
+		if sv == null:
+			sv = _ensure_sheep(p.id, Eng.hx(sp))
+			sv.pop_in()
+			Sfx.play("sheep", 0.4)
+		elif not Eng.same(sv.hex, sp):
+			sv.hex = Eng.hx(sp)
+			sv.walk_to(board.pos_of(sp), 0.4)
+	var dn := Rules.drone_at(int(p.drone), plan, upto)
+	if dn > 0:
+		_ensure_drone(p.id, dn)
+	else:
+		_remove_drone(p.id)
 
 func _has(list: Array, h) -> bool:
 	for x in list:
@@ -515,83 +718,157 @@ func _act_col(t: String) -> Color:
 		"drone": return HoboTheme.HL_MAGIC
 	return HoboTheme.HL_INFO
 
-func _hint(p, act: String, drone_now: int) -> String:
+## Podpowiedź na karteczce – teksty 1:1 z wersji przeglądarkowej (screens.js render, planning.js planHint).
+func _hint(p, act: String, x, drone_now: int, sheep_now = null) -> String:
+	var ch: String = p.ch
+	var d = x.get("d") if x != null and x.get("t") == "atk" else null
+	var dn: String = Hexes.DIR_NAMES[d] if d != null and int(d) >= 0 else ""
 	match act:
+		"":
+			if ch == "Pasterz":
+				return "Owca jest już na mapie: rusz siebie, rusz owcę albo szarżuj nią." if sheep_now != null else "Wybierz akcję: ruch albo przywołanie owcy."
+			if ch == "Sierżant Przemo":
+				return "Wybierz, co robisz w tej fazie: ruch, pistolet albo dron."
+			return "Wybierz, co robisz w tej fazie: ruch albo atak."
 		"move":
-			if p.ch == "Truchel": return "Teleport: dotknij dowolnego pola (także zajętego)."
-			if p.ch == "Byku": return "Skok: pole obok lub w miejscu (lądowanie na wrogu 3 DMG), o 2 pola – 1 DMG."
-			return "Dotknij zielonego pola, żeby się ruszyć (albo swojego, żeby zostać)."
+			if ch == "Truchel": return "Teleport: dotknij dowolnego pola (także zajętego)."
+			if ch == "Byku": return "Skok o 1 pole albo w miejscu: 3 DMG. Dalszy skok o 2 pola: 1 DMG."
+			if ch == "Pasterz": return "Ruch Pasterza o 1 pole lub zostań."
+			return "Ruch o 1 pole lub zostań (dotknij własnego pola)."
 		"atk":
-			if p.ch == "Pasterz": return "Dotknij pola obok owcy, by wybrać kierunek szarży (2 DMG)."
-			if p.ch == "Truchel": return "Dotknij sąsiedniego pola, na którym powstanie kałuża (3 rundy)."
-			return "Dotknij sąsiedniego pola, by wybrać kierunek ataku."
+			if ch == "Pasterz":
+				return "Dotknij pola obok owcy, by wybrać kierunek szarży." if dn == "" else "Szarża owcy: %s (2 DMG pierwszej napotkanej postaci)." % dn
+			if ch == "Truchel":
+				return "Dotknij sąsiedniego pola, na którym powstanie kałuża." if dn == "" else "Kałuża: %s (trucizna przez 3 rundy)." % dn
+			if ch == "Sierżant Przemo":
+				return "Pistolet: dotknij sąsiedniego pola, by wybrać kierunek (1 DMG)." if dn == "" else "Pistolet: %s (1 DMG, trafia pierwszą postać)." % dn
+			if ch == "Byku":
+				return "Szarża na wprost do pierwszej postaci lub ściany: dotknij sąsiedniego pola, by wybrać kierunek." if dn == "" else "Szarża: %s (1 DMG i odrzucenie o 1 pole)." % dn
+			return "Dotknij sąsiedniego pola, by wybrać kierunek ataku." if dn == "" else "Atak: %s. Liczby to obrażenia." % dn
 		"smove": return "Ruch owcy o 1 pole (dotknij pola obok owcy)."
 		"summon": return "Dotknij sąsiedniego pola, by przywołać owcę."
 		"drone":
-			return "Trzecia akcja drona: dotknij pola – dron zaatakuje najbliższą postać (2 DMG)." if drone_now >= 2 else "Składasz drona: aktywacja %d/3." % (drone_now + 1)
+			return "Trzecia akcja drona: dotknij pola, nad które lecisz. Dron zaatakuje najbliższą postać (2 DMG)." if drone_now >= 2 else "Składasz drona: aktywacja %d/3. Resztę możesz dokończyć w kolejnych fazach albo rundach – trzecia akcja to atak." % (drone_now + 1)
 	return "Wybierz akcję."
 
-func _plan_panel(p, plan: Array, ph: int, act: String, acts: Array, complete: bool, drone_now: int) -> void:
+func _plan_panel(p, plan: Array, ph: int, act: String, acts: Array, ok: bool, drone_now: int, sheep_now = null) -> void:
 	hud.bottom_clear()
-	var head := "%s · %s" % [p.name, Eng.short_name(p.ch)]
+	var hint := _hint(p, act, plan[ph], drone_now, sheep_now)
 	if m.bonus_usable(p):
-		head += " · bonus: " + Rules.bonus_name(p.bonus)
-	# zakładki faz: podgląd planu, dotknięcie = poprawa fazy
-	var tabs := []
-	var pos := Eng.hx(p.pos)
-	for i in plan.size():
-		var x = plan[i]
-		var sub := "wybierz akcję" if x.t == null else Rules.action_text(p.ch, x, Rules.pos_at(pos, plan, i))
-		var b := HoboTheme.button("FAZA %s\n%s" % [Rules.PHASE_NAMES[i], sub], "go" if i == ph else "normal", 92, 22)
-		b.clip_text = true
-		b.pressed.connect(_pick.bind(["tab", i]))
-		tabs.append(b)
-	hud.bottom_row(tabs, plan.size())
-	var hint := HoboTheme.label(head + "\n" + _hint(p, act, drone_now), 21, HoboTheme.INK)
-	hint.custom_minimum_size = Vector2(0, 62)
-	hud.bottom_add(hint)
-	var btns := []
-	for a in acts:
-		var b := HoboTheme.button(a.label, "normal", 96 if acts.size() < 4 else 88, 28 if acts.size() < 4 else 17)   # PLANSZA-LAYOUT
-		HoboTheme.color_button(b, Eng.color(p.ch), a.t == act)
-		WorldUiIcons.decorate(b, WorldUiIcons.for_action(a), 40 if acts.size() < 4 else 34)   # 3D: ikona akcji (ElevenLabs)
-		b.disabled = a.disabled
-		b.pressed.connect(_pick.bind(["act", a.t]))
-		btns.append(b)
-	hud.bottom_row(btns, acts.size())   # PLANSZA-LAYOUT: 4 akcje (Pasterz) w jednym rzędzie – panel nie zachodzi na planszę
-	var ok := HoboTheme.button("ZATWIERDŹ PLAN", "go", 96, 34)
-	if USE_3D:   # 3D: ikona zatwierdzenia przy napisie
-		WorldUiIcons.decorate(ok, WorldUiIcons.tex("ik_zatwierdz"), 52)   # 3D
-		ok.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER   # 3D
-		ok.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT   # 3D
-	ok.disabled = not complete
-	ok.pressed.connect(_pick.bind("ok"))
-	hud.bottom_add(ok)
+		hint += " Bonus: " + Rules.bonus_name(p.bonus) + "."
+	hud.bottom_add(PlanPanel.header(p.ch, p.name, int(p.hp), _ring_of(p), plan.size(), ph, hint))
+	hud.bottom_add(PlanPanel.action_row(p.ch, acts, act, _pick))
+	hud.bottom_add(PlanPanel.confirm_row(ph, ok, _pick))
+	hud.bottom_add(PlanPanel.avatars(m.players, str(p.id), _ring_of))
 
-## Podgląd planu na planszy: cele ruchów z numerem fazy, pola ataku z obrażeniami.
-func _show_ghost(p, plan: Array, cur: int) -> void:
-	var R := Rules.rules(m.round, m.br)
-	var pos := Eng.hx(p.pos)
-	for i in plan.size():
-		if i == cur:
-			continue
-		var a = plan[i]
-		if a == null or a.t == null:
-			continue
-		var from := Rules.pos_at(pos, plan, i)
-		var lab: String = Rules.PHASE_NAMES[i]
-		if a.t == "move" and a.m != null:
-			board.set_hl(a.m, HoboTheme.HL_INFO, lab)
-		elif a.t == "atk" and a.d != null and a.d >= 0:
-			var origin = from
+func _review_panel(p, plan: Array, last: bool) -> void:
+	hud.bottom_clear()
+	var txt := Rules.plan_text(p.ch, Eng.hx(p.pos), plan)
+	var status := "Plan zapisany."
+	var main := "Podsumowanie" if last else "Ukryj plan i przekaż telefon"
+	if net:   # NET: plan idzie do pokoju dopiero po „Wyślij plan”; potem czekamy na pozostałych
+		status = "Wyślij plan – potem czekamy na pozostałych graczy."
+		main = "Wyślij plan"
+	for c in PlanPanel.review(p.ch, int(p.hp), _ring_of(p), txt, status, main, _pick):
+		hud.bottom_add(c)
+
+## Plan na planszy (jak board(hl) w screens.js): zakończone fazy słabiej (◉ start, 1/2/3 – pozycje po fazach,
+## blade pola ataku z obrażeniami), bieżąca faza – możliwe cele, wybrany cel („→”, „•”, pola ataku z liczbami).
+## ph = liczba zakończonych faz (przegląd planu: ph = liczba faz, bez bieżącej).
+func _plan_board(p, plan: Array, ph: int, act: String, targets: Array) -> void:
+	_clear_opts()
+	var real := Eng.hx(p.pos)
+	var cc := _ring_of(p)
+	var hl := {}
+	var labels := {}
+	var reviewing := ph >= plan.size()
+	if ph > 0:
+		_lab(labels, real, "◉")
+		for i in mini(ph, plan.size()):
+			_lab(labels, Rules.pos_at(real, plan, i + 1), str(i + 1))
+			_act_marks(hl, p, plan, i, false)
+	if not reviewing:
+		var from := Rules.pos_at(real, plan, ph)
+		_put(hl, from, Color(cc, 1.0), "", true)
+		for h in targets:
+			var col := _act_col(act)
+			var txt := ""
+			var ring := act == "atk"
+			if act == "move" and p.ch == "Byku":
+				var far := Hexes.dist(h, from) >= 2
+				col = Color("f08a24") if far else HoboTheme.HL_MOVE
+				txt = "1" if far else "3"
+			elif act == "move" and p.ch == "Truchel" or act == "drone":
+				col = Color(HoboTheme.HL_MAGIC, 0.7)
+			elif act in ["summon", "smove"]:
+				col = HoboTheme.HL_MOVE
+			_put(hl, h, col, txt, ring)
+		if plan[ph].t != null and str(plan[ph].t) == act:
+			_act_marks(hl, p, plan, ph, true)
+	for k in labels:
+		var e: Dictionary = labels[k]
+		var cur: Dictionary = hl.get(k, {"h": e.h, "col": Color(cc, 0.8), "ring": false, "fill": 0.3})
+		cur["txt"] = "/".join(e.t)
+		if not hl.has(k) or cur.ring:
+			cur["col"] = Color(cc, 0.8)
+			cur["ring"] = false
+		hl[k] = cur
+	for k in hl:
+		var e: Dictionary = hl[k]
+		board.set_hl(e.h, e.col, str(e.get("txt", "")), bool(e.get("ring", false)), float(e.get("fill", -1.0)))
+	_hex_opts.clear()
+	for h in targets:
+		_hex_opts[Eng.key(h)] = Eng.hx(h)
+
+func _lab(labels: Dictionary, h: Array, t: String) -> void:
+	var k := Eng.key(h)
+	if not labels.has(k):
+		labels[k] = {"h": Eng.hx(h), "t": []}
+	labels[k].t.append(t)
+
+func _put(hl: Dictionary, h, col: Color, txt := "", ring := false, fill := -1.0) -> void:
+	hl[Eng.key(h)] = {"h": Eng.hx(h), "col": col, "txt": txt, "ring": ring, "fill": fill}
+
+## Znaczniki akcji fazy i: strong = bieżący wybór (wyraźnie), inaczej blado (zakończone fazy).
+func _act_marks(hl: Dictionary, p, plan: Array, i: int, strong: bool) -> void:
+	var a = plan[i]
+	if a == null or a.t == null:
+		return
+	var real := Eng.hx(p.pos)
+	var from := Rules.pos_at(real, plan, i)
+	var al := 1.0 if strong else 0.45
+	var fill := 0.72 if strong else 0.22
+	match str(a.t):
+		"move":
+			if strong and a.m != null:
+				_put(hl, a.m, HoboTheme.HL_MOVE, "•" if Eng.same(a.m, from) else "→", false, fill)
+		"atk":
+			if a.d == null or int(a.d) < 0:
+				return
 			if p.ch == "Pasterz":
-				origin = Rules.sheep_at(p.sheep, plan, i, m.br)
-				if origin == null:
-					continue
-			for c in Combat.shape("Byku" if p.ch == "Pasterz" else p.ch, origin, a.d, i, R):
-				board.set_hl([c[0], c[1]], HoboTheme.HL_ATK, str(c[2]) if typeof(c[2]) == TYPE_INT else "", true)
-		elif a.m != null:
-			board.set_hl(a.m, HoboTheme.HL_MAGIC, lab, true)
+				var s0 = Rules.sheep_at(p.sheep, plan, i, m.br)
+				if s0 == null:
+					return
+				var dd: Array = Hexes.DIRS[int(a.d)]
+				var cur: Array = s0
+				while true:
+					var n := [cur[0] + dd[0], cur[1] + dd[1]]
+					if Hexes.len(n) > m.br:
+						break
+					cur = n
+					_put(hl, cur, Color(HoboTheme.HL_ATK, al), "»", false, fill)
+			else:
+				var R := Rules.rules(m.round, m.br)
+				for c in Combat.shape(p.ch, from, int(a.d), i, R):
+					var dm = c[2] if c.size() > 2 else null
+					var t := str(int(dm)) if typeof(dm) in [TYPE_INT, TYPE_FLOAT] else ""
+					_put(hl, [c[0], c[1]], Color(HoboTheme.HL_ATK, al), t, false, fill)
+		"summon", "smove":
+			if a.m != null:
+				_put(hl, a.m, Color(HoboTheme.HL_MOVE if strong else HoboTheme.HL_MAGIC, al), "O" if strong else "", false, fill)
+		"drone":
+			if a.m != null:
+				_put(hl, a.m, Color(HoboTheme.HL_MAGIC, al), "✈", false, fill)
 
 # ——————————————————————————————————————————— rozpatrzenie + animacja
 func _resolve_and_animate() -> void:
@@ -600,9 +877,12 @@ func _resolve_and_animate() -> void:
 	await _wait(0.6)
 	anim_hp.clear()
 	var hp0 := {}
+	_round_pos0.clear()
 	for p in m.players:
 		anim_hp[p.id] = p.hp
 		hp0[p.id] = p.hp
+		_round_pos0[p.id] = Eng.hx(p.pos) if p.pos != null else []
+	_round_plans = m.plans.duplicate(true)
 	var dec := Match.new_decisions()
 	var shown := 0
 	var res := {}
@@ -652,6 +932,8 @@ func _resolve_and_animate() -> void:
 		uu.settle()
 	fxl.clear_all()   # ANIM
 	await _round_summary(res, hp0)
+	if not m.over():
+		await _round_results(res)
 	if WHEEL_ENABLED:
 		for id in out.lost:
 			hud.show_popup("Okazja przepadła", "%s ma już aktywny bonus." % _nm(id), 1.2)
@@ -663,25 +945,38 @@ func _resolve_and_animate() -> void:
 			await _extra_move(p)
 	hud.update_portraits(m.players)
 
+## Panel odtwarzania (animView w JS): jeden czytelny podpis bieżącej akcji („Wiatrak rusza się”, „Długi atakuje”),
+## „×2” i „Pomiń animację”. Duży baner „FAZA I/II/III” – hud.show_banner przy zdarzeniu „phase”.
 func _play_panel() -> void:
 	hud.bottom_clear()
-	var l := HoboTheme.label("", 22, HoboTheme.INK, HORIZONTAL_ALIGNMENT_LEFT)
+	var cap := PlanPanel._card()
+	var l := HoboTheme.label("", 30, HoboTheme.INK, HORIZONTAL_ALIGNMENT_CENTER, true)
 	l.name = "Log"
-	l.custom_minimum_size = Vector2(0, 100)
-	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	hud.bottom_add(l)
-	var b1 := HoboTheme.button("×2" if base_scale < 2.0 else "×1", "normal", 110)
+	l.custom_minimum_size = Vector2(0, 64)
+	cap.add_child(l)
+	hud.bottom_add(cap)
+	var b1 := HoboTheme.button("×2" if base_scale < 2.0 else "×1", "normal", 100)
+	b1.size_flags_horizontal = Control.SIZE_FILL
+	b1.custom_minimum_size.x = 150
 	b1.pressed.connect(func():
 		base_scale = 2.0 if base_scale < 2.0 else 1.0
 		b1.text = "×2" if base_scale < 2.0 else "×1"
 		if not fast:
 			Engine.time_scale = base_scale)
-	var b2 := HoboTheme.button("POMIŃ", "go", 110)
+	var b2 := HoboTheme.button("Pomiń animację", "go", 100, 32)
+	b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b2.pressed.connect(func():
 		fast = true
 		Engine.time_scale = maxf(base_scale, 10.0))
-	hud.bottom_row([b1, b2], 2)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.add_child(b1)
+	row.add_child(b2)
+	hud.bottom_add(row)
 	hud.log_lines.clear()
+	_cap = l
+
+var _cap: Label
 
 func _end_fast() -> void:
 	fast = false
@@ -689,9 +984,8 @@ func _end_fast() -> void:
 
 func _log(s: String) -> void:
 	hud.log_add(s)
-	var l := hud.bottom_box.get_node_or_null("Log")
-	if l:
-		l.text = hud.log_text()
+	if _cap and is_instance_valid(_cap) and _cap.is_inside_tree():
+		_cap.text = s.replace("— ", "").replace(" —", "")
 
 func _decide_push(d, res) -> Array:
 	var by = m.player(str(d.by))
@@ -1149,6 +1443,38 @@ func _sync_units() -> void:
 	_refresh_puddles()
 
 # ——— podsumowanie rundy, koło, dodatkowy ruch ———
+var _round_pos0 := {}
+var _round_plans := {}
+
+const JOURNAL_KINDS := ["dmg", "shield", "eliminacja", "odrzut", "przesunięcie", "losowanie", "sheep", "śmierć owcy", "szarża owcy", "anulowana faza III", "szarża", "unik"]
+
+## Wpis dziennika rundy po polsku (Combat.explain z engine/combat.js).
+func _explain(e: Dictionary) -> String:
+	var f: String = (["I", "II", "III", "koniec"][int(e.get("ph", 0))] if int(e.get("ph", 0)) <= 3 else str(e.get("ph")))
+	var st := " [%s]" % str(e.get("step")) if e.get("step") != null else ""
+	var by = e.get("by")
+	var k := str(e.get("k", ""))
+	if k == "dmg":
+		return "Faza %s%s: %s −%d HP (%s%s) → %d HP" % [f, st, _nm(e.id), int(e.get("n", 0)), str(e.get("cause", "")), (", sprawca: " + _nm(by)) if by != null and str(by) != str(e.id) else "", int(e.get("hp", 0))]
+	if k == "shield":
+		return "Faza %s%s: tarcza %s blokuje 1 punkt (%s)" % [f, st, _nm(e.id), str(e.get("cause", ""))]
+	if k == "sheep":
+		return "Faza %s%s: owca gracza %s trafiona%s – zginie po rozpatrzeniu ataków" % [f, st, _nm(e.id), (" przez " + _nm(by)) if by != null else ""]
+	if k == "śmierć owcy":
+		return "Faza %s: owca gracza %s ginie" % [f, _nm(e.id)]
+	if k == "eliminacja":
+		return "Faza %s: %s odpada (%s)" % [f, _nm(e.id), str(e.get("rule", ""))]
+	if e.get("from") != null and e.get("to") != null:
+		return "Faza %s%s: %s %s %d,%d → %d,%d%s%s" % [f, st, k, _nm(e.id), e.from[0], e.from[1], e.to[0], e.to[1], (" (sprawca: " + _nm(by) + ")") if by != null and str(by) != str(e.id) else "", (" – " + str(e.rule)) if e.get("rule") else ""]
+	return "Faza %s%s: %s %s%s" % [f, st, k, _nm(e.id), (" – " + str(e.rule)) if e.get("rule") else ""]
+
+func _journal(res: Dictionary) -> Array:
+	var out := []
+	for e in res.get("journal", []):
+		if str(e.get("k", "")) in JOURNAL_KINDS:
+			out.append(_explain(e))
+	return out
+
 func _round_summary(res: Dictionary, hp0: Dictionary) -> void:
 	var dealt := {}
 	var ko := {}
@@ -1167,14 +1493,48 @@ func _round_summary(res: Dictionary, hp0: Dictionary) -> void:
 			continue
 		rows.append({"name": "%s · %s" % [Eng.short_name(p.ch), p.name], "ch": p.ch, "col": _ring_of(p), "h0": before,
 			"h1": 0 if ko.has(p.id) else p.hp, "ko": ko.has(p.id), "dealt": dealt.get(p.id, 0)})
-	_set_overlay(Screens.summary(_pick, m.round, rows))
+	_set_overlay(Screens.summary(_pick, m.round, rows, _journal(res), 5.2))
 	Sfx.play("select", 0.5)
 	var timer := get_tree().create_timer(5.2)
 	var cb := _pick.bind("next")
 	timer.timeout.connect(cb)
-	await _ask("summary")
+	while true:
+		var v = await _ask("summary")
+		if str(v) == "keep":   # otwarty dziennik rundy – bez automatycznego przejścia
+			if timer.timeout.is_connected(cb):
+				timer.timeout.disconnect(cb)
+			continue
+		break
 	if timer.timeout.is_connected(cb):
 		timer.timeout.disconnect(cb)
+	_set_overlay(null)
+
+## Wyniki rundy (hRevH w screens.js): każdy gracz – HP, punkty, plan z tej rundy, co mu się stało; „Następna runda”.
+func _round_results(res: Dictionary) -> void:
+	var hurt := {}
+	for e in res.get("journal", []):
+		if str(e.get("k", "")) == "dmg":
+			var by = e.get("by")
+			var t := "−%d (%s%s)" % [int(e.get("n", 0)), str(e.get("cause", "")), (", " + _nm(by)) if by != null and str(by) != str(e.id) else ""]
+			if not hurt.has(str(e.id)):
+				hurt[str(e.id)] = []
+			hurt[str(e.id)].append(t)
+	var rows := []
+	for i in m.players.size():
+		var p = m.players[i]
+		var plan = _round_plans.get(p.id)
+		var pos0: Array = _round_pos0.get(p.id, [])
+		var ptxt := Rules.plan_text(p.ch, pos0, plan) if plan != null and not pos0.is_empty() else ("odpadł" if not p.alive else "bez planu")
+		var log_txt := "; ".join(hurt.get(str(p.id), [])) if hurt.has(str(p.id)) else "bez obrażeń"
+		rows.append({"name": "%s: %s" % [p.name, Eng.short_name(p.ch)], "ch": p.ch, "col": _ring_of(p), "hp": int(p.hp) if p.alive else 0,
+			"alive": p.alive, "pts": int(p.pts_d) + int(p.pts_m), "plan": ptxt, "log": log_txt, "hurt": hurt.has(str(p.id)),
+			"bonus": Rules.bonus_name(p.bonus) if p.alive and int(p.bonus) > 0 else ""})
+	_set_overlay(Screens.results(_pick, m.round, rows))
+	while true:
+		var v = await _ask("results")
+		if str(v) == "next":
+			break
+	Sfx.play("confirm", 0.6)
 	_set_overlay(null)
 
 func _wheel(id: String) -> void:
@@ -1309,11 +1669,18 @@ func _reload() -> void:
 # ——————————————————————————————————————————— automat „człowieka” (tylko testy)
 func _robot(kind: String, ctx: Dictionary):
 	match kind:
-		"menu": return "hot"
+		"menu": return "fog" if auto_cfg.get("fog", false) else "classic"
+		"menu_fight": return "teams" if auto_cfg.get("teams", false) else "ffa"
+		"menu_how": return "hot"
 		"setup": return "next"
+		"vs": return "go"
 		"select":
 			_robot_state["sel_tries"] = int(_robot_state.get("sel_tries", 0)) + 1
 			if _robot_state["sel_tries"] == 1:
+				var want_ch: Array = auto_cfg.get("picks", [])   # tylko zrzuty: ustalone postacie
+				var ni: int = ctx.taken.size()
+				if ni < want_ch.size() and not ctx.taken.has(want_ch[ni]):
+					return ["ch", want_ch[ni]]
 				var free := Eng.ALL_CH.filter(func(c): return not ctx.taken.has(c))
 				return ["ch", free[rng.randi() % free.size()]]
 			return "ok"
@@ -1324,12 +1691,17 @@ func _robot(kind: String, ctx: Dictionary):
 				if p.pos != null:
 					taken.append(p.pos)
 			return ["hex", Bot.start_choice(m, ctx.p, taken, rnd)]
+		"place_confirm": return "ok"
 		"plan":
 			var bp: Array = _robot_state.get("plan", [])
 			var ph: int = ctx.ph
-			if _plan_complete(ctx.p, ctx.plan):
+			_robot_state["plan_n"] = int(_robot_state.get("plan_n", 0)) + 1
+			if ctx.ok:
+				_robot_state["plan_n"] = 0
 				return "ok"
 			var want = bp[ph] if ph < bp.size() else null
+			if int(_robot_state["plan_n"]) > 6:   # bezpiecznik: plan bota niewykonalny z tego pola – zostań
+				return ["hex", ctx.from] if ctx.act == "move" else ["act", "move"]
 			if want == null or want.get("t") == null:
 				return ["hex", ctx.from] if ctx.act == "move" else ["act", "move"]
 			if ctx.act != want.t:
@@ -1340,6 +1712,7 @@ func _robot(kind: String, ctx: Dictionary):
 				var origin = ctx.sheep if ctx.p.ch == "Pasterz" and ctx.sheep != null else ctx.from
 				return ["hex", Hexes.add(origin, Hexes.DIRS[want.d])]
 			return ["act", "move"] if ctx.act != "move" else ["hex", ctx.from]
+		"plan_review": return "go"
 		"push": return ["hex", Bot.push_choice(m, {"by": ctx.d.by, "id": ctx.d.id, "pos": ctx.d.pos}, ctx.res, rnd)]
 		"dodge":
 			var h = Bot.dodge_choice(m, ctx.d.id)
@@ -1349,7 +1722,7 @@ func _robot(kind: String, ctx: Dictionary):
 		"extra":
 			var h = Bot.extra_move_choice(m, ctx.p.id)
 			return ["hex", h] if h != null and not Eng.same(h, ctx.p.pos) else "stay"
-		"summary": return "next"
+		"summary", "results": return "next"
 		"end": return "end"
 	return "go"
 

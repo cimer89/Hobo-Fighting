@@ -1,7 +1,7 @@
 extends SceneTree
 ## Test całej pętli UI w przyspieszeniu (headless): kilka partii z animacjami do końca.
 ## „Ludzie” sterowani automatem przez te same ekrany co gracz (wybór postaci, rozstawienie, planowanie, decyzje).
-## Uruchom: godot --headless --path godot --script res://game/dev_autoplay.gd [-- liczba_partii]
+## Uruchom: godot --headless --path godot --script res://game/dev_autoplay.gd [-- liczba_partii [2d]]
 
 const CONFIGS := [
 	{"n": 2, "teams": false, "human": [true, false, false, false]},
@@ -24,6 +24,8 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0 and args[0].is_valid_int():
 		_games = int(args[0])
+	if "2d" in args:   # zapasowy widok 2D (GameFlow.USE_3D = false)
+		GameFlow.USE_3D = false
 	_next()
 
 func _next() -> void:
