@@ -105,19 +105,82 @@ static func take_link() -> bool:
 	_link_used = true
 	return _url_code() != ""
 
-## Web: pole tekstowe przez okno prompt() przeglądarki – niezawodne na telefonie i komputerze
-## (klawiatura ekranowa Godota w przeglądarce bywa zawodna). on_set: wywołanie z nowym tekstem.
+## Web: prawdziwe pole <input> przeglądarki nałożone dokładnie na LineEdit.
+## Dotknięcie trafia wprost w element strony, więc klawiatura telefonu (też iPhone/Safari) otwiera się
+## natywnie; tekst wraca do LineEdit (text_changed) co klatkę. (prompt() bywał blokowany na iOS.)
 static func _web_input(ed: LineEdit, title: String) -> void:
 	if not OS.has_feature("web"):
 		return
-	ed.editable = false
-	ed.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	ed.gui_input.connect(func(e: InputEvent):
-		if e is InputEventMouseButton and not e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			var r = JavaScriptBridge.eval("prompt(%s,%s)" % [JSON.stringify(title), JSON.stringify(ed.text)], true)
-			if r != null and r is String:
-				ed.text = r.substr(0, ed.max_length if ed.max_length > 0 else 64)
-				ed.text_changed.emit(ed.text))
+	var wf := _WebField.new()
+	wf.ed = ed
+	wf.title = title
+	ed.add_child(wf)
+
+class _WebField extends Node:
+	var ed: LineEdit
+	var title := ""
+	var id := ""
+	var _last := ""
+	var _push := false
+
+	func _ready() -> void:
+		id = "hfin%d" % get_instance_id()
+		var upper := ed.max_length == 4
+		var js := """(function(){
+var i=document.createElement('input');i.id=%s;i.type='text';i.autocomplete='off';i.setAttribute('autocorrect','off');
+i.autocapitalize=%s;i.spellcheck=false;i.maxLength=%d;i.value=%s;i.placeholder=%s;i.enterKeyHint='done';
+var s=i.style;s.position='fixed';s.zIndex='1000';s.background='transparent';s.border='none';s.outline='none';
+s.color='#F4EEE4';s.textAlign='center';s.fontWeight='800';s.fontFamily='system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+s.padding='0';s.margin='0';s.boxSizing='border-box';s.webkitAppearance='none';s.borderRadius='0';s.caretColor='#F5B83D';
+s.letterSpacing=%s;s.display='none';
+i.addEventListener('keydown',function(e){if(e.key==='Enter'){i.blur();}});
+document.body.appendChild(i);})()""" % [JSON.stringify(id), JSON.stringify("characters" if upper else "words"),
+			ed.max_length if ed.max_length > 0 else 64, JSON.stringify(ed.text),
+			JSON.stringify(ed.placeholder_text if ed.placeholder_text != "" else title),
+			JSON.stringify("0.18em" if upper else "normal")]
+		JavaScriptBridge.eval(js, true)
+		_last = ed.text
+		ed.editable = false
+		ed.focus_mode = Control.FOCUS_NONE
+		ed.add_theme_color_override("font_color", Color(0, 0, 0, 0))
+		ed.add_theme_color_override("font_uneditable_color", Color(0, 0, 0, 0))
+		ed.add_theme_color_override("font_placeholder_color", Color(0, 0, 0, 0))
+		ed.add_theme_color_override("caret_color", Color(0, 0, 0, 0))
+
+	func _process(_d: float) -> void:
+		if ed == null or id == "":
+			return
+		var shown := ed.is_visible_in_tree()
+		var xf := ed.get_viewport().get_final_transform() * ed.get_global_transform_with_canvas()
+		var tl: Vector2 = xf * Vector2.ZERO
+		var br: Vector2 = xf * ed.size
+		var fs := float(ed.get_theme_font_size("font_size")) * xf.get_scale().y
+		# wpisz bieżący tekst LineEdit z powrotem do pola (np. po zamianie na wielkie litery)
+		var js := """(function(){var i=document.getElementById(%s);if(!i)return null;
+if(!%s){i.style.display='none';return i.value;}
+var c=document.querySelector('canvas');var r=c.getBoundingClientRect();var k=r.width/(c.width||r.width);
+i.style.display='block';i.style.left=(r.left+%f*k)+'px';i.style.top=(r.top+%f*k)+'px';
+i.style.width=(%f*k)+'px';i.style.height=(%f*k)+'px';i.style.fontSize=Math.max(16,%f*k*0.9)+'px';
+var want=%s;if(want!==null&&i.value!==want){i.value=want;}
+return i.value;})()""" % [JSON.stringify(id), "true" if shown else "false", tl.x, tl.y, br.x - tl.x, br.y - tl.y, fs,
+			JSON.stringify(ed.text) if (_push or ed.text != _last) else "null"]
+		_push = false
+		var v = JavaScriptBridge.eval(js, true)
+		if v is String and v != _last:
+			var t: String = v
+			if ed.max_length > 0:
+				t = t.substr(0, ed.max_length)
+			_last = t
+			ed.text = t
+			ed.text_changed.emit(t)
+			if ed.text != t:
+				_push = true   # obsługa text_changed zmieniła tekst (np. wielkie litery) – odeślij do pola
+			_last = ed.text
+
+	func _exit_tree() -> void:
+		if id != "":
+			JavaScriptBridge.eval("(function(){var i=document.getElementById(%s);if(i){i.blur();i.remove();}})()" % JSON.stringify(id), true)
+			id = ""
 
 ## Łączenie z pokojem: czekamy na historię tematu (i fakt założenia pokoju).
 static func _connect(flow, s: NetSession, code: String, host: bool) -> String:
